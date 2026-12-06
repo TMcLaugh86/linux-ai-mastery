@@ -1,0 +1,3686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="description" content="Zero-dependency interactive Linux Systems Mastery & AI Infrastructure learning suite with sandboxed VFS terminal, GPU telemetry labs, and break-fix incident war room.">
+<title>Linux Systems Mastery & AI Infrastructure Suite v4.0</title>
+<style>
+  :root {
+    --bg: #090d12;
+    --surface: #111722;
+    --surface-2: #17202f;
+    --surface-3: #1e2a3d;
+    --border: #273549;
+    --border-strong: #394d69;
+    --text: #e6edf3;
+    --text-muted: #93a4bd;
+    --accent: #10b981;
+    --accent-hover: #0ea572;
+    --accent-dim: rgba(16, 185, 129, 0.14);
+    --blue: #38bdf8;
+    --blue-dim: rgba(56, 189, 248, 0.12);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245, 158, 11, 0.12);
+    --red: #ef4444;
+    --red-dim: rgba(239, 68, 68, 0.14);
+    --purple: #a855f7;
+    --purple-dim: rgba(168, 85, 247, 0.15);
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --header-h: 56px;
+    --strip-h: 42px;
+    --mobile-bar-h: 52px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    max-width: 100vw;
+    height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Focus accessibility */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Top Navigation Bar */
+  header {
+    min-height: var(--header-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 30;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .drawer-toggle {
+    display: none;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    font-size: 14.5px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-badge {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+  }
+
+  .env-pills {
+    display: flex;
+    gap: 6px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .env-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 11px;
+    min-height: 36px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+  .btn-primary { background: var(--accent); color: #03150e; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-danger { background: var(--red-dim); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+  .btn-ai { background: var(--purple-dim); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.45); }
+  .btn-ai:hover { background: rgba(168, 85, 247, 0.28); }
+
+  /* Progress & Track Filter Strip */
+  .progress-strip {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .progress-strip::-webkit-scrollbar { display: none; }
+
+  .tier-filter {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tier-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 4px 10px;
+    min-height: 28px;
+    border-radius: 999px;
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tier-chip.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .progress-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .progress-bar-wrap {
+    width: 170px;
+    height: 7px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--blue), var(--purple));
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* Main 3-Column Desktop Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 285px minmax(0, 1fr) minmax(0, 1.08fr);
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Sidebar Curriculum */
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 6, 10, 0.72);
+    z-index: 40;
+  }
+
+  .nav-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .module-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .module-header {
+    padding: 9px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.015);
+  }
+
+  .tier-pill {
+    font-size: 9.5px;
+    font-family: var(--font-mono);
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .tier-beginner { background: var(--accent-dim); color: var(--accent); }
+  .tier-sysadmin { background: var(--blue-dim); color: var(--blue); }
+  .tier-sre { background: var(--amber-dim); color: var(--amber); }
+  .tier-ai { background: var(--purple-dim); color: #d8b4fe; }
+
+  .lesson-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+  }
+
+  .lesson-item {
+    padding: 10px 12px;
+    min-height: 42px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid rgba(39, 53, 73, 0.45);
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .lesson-item:last-child { border-bottom: none; }
+  .lesson-item:hover { background: var(--surface-3); color: var(--text); }
+  .lesson-item.active {
+    background: var(--accent-dim);
+    color: var(--text);
+    border-left: 3px solid var(--accent);
+    font-weight: 600;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    flex-shrink: 0;
+  }
+  .status-dot.done { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+  /* Center Pedagogical Reader */
+  .lesson-pane {
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px 24px 32px;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    line-height: 1.65;
+    min-width: 0;
+  }
+
+  .lesson-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--blue);
+  }
+  .tag.cert { color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+
+  h1.lesson-title {
+    font-size: 21px;
+    margin-bottom: 14px;
+    line-height: 1.3;
+  }
+
+  /* Quick Reference Card: Problem -> Command -> Expected Output */
+  .pce-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: grid;
+    gap: 10px;
+  }
+  .pce-card-title {
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .pce-row {
+    display: grid;
+    grid-template-columns: 115px minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+    font-size: 13px;
+  }
+  .pce-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    padding-top: 2px;
+  }
+  .pce-val {
+    min-width: 0;
+    word-break: break-word;
+  }
+  .pce-code {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: #06090e;
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: var(--blue);
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .dummies-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .dummies-box h3 {
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+  .dummies-box p { font-size: 14px; color: #d5dfec; }
+
+  .anatomy-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .anatomy-card h3 {
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .cmd-anatomy-item {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmd-anatomy-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+  /* Horizontal scroll containment on code blocks so mobile never overflows */
+  .cmd-code-line {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: #06090e;
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 10px;
+    max-width: 100%;
+  }
+  .cmd-code-scroll {
+    overflow-x: auto;
+    white-space: pre;
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 2px;
+  }
+  .cmd-actions-inline {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .copy-mini {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    min-height: 30px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .copy-mini:hover { border-color: var(--accent); color: var(--accent); }
+
+  .flag-grid {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  .flag-token {
+    font-family: var(--font-mono);
+    color: var(--amber);
+    background: var(--amber-dim);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    height: fit-content;
+    white-space: nowrap;
+  }
+
+  .rookie-trap {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-left: 4px solid var(--amber);
+    border-radius: 8px;
+    padding: 13px 16px;
+    margin-bottom: 16px;
+    font-size: 13.5px;
+  }
+  .rookie-trap strong {
+    color: var(--amber);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .walkthrough-steps {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px 16px;
+    margin-bottom: 16px;
+  }
+  .walkthrough-steps h3 {
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .walkthrough-steps ol { padding-left: 20px; font-size: 13.5px; }
+  .walkthrough-steps li { margin-bottom: 8px; word-break: break-word; }
+
+  code.inline {
+    font-family: var(--font-mono);
+    background: var(--surface-3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #93c5fd;
+    word-break: break-word;
+  }
+
+  /* Quiz Box */
+  .quiz-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px 16px;
+    margin-bottom: 16px;
+  }
+  .quiz-box h4 {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #d8b4fe;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    min-height: 42px;
+    border-radius: 6px;
+    margin-top: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .quiz-opt:hover { border-color: var(--purple); }
+  .quiz-opt.correct { background: rgba(16, 185, 129, 0.16); border-color: var(--accent); color: #a7f3d0; }
+  .quiz-opt.wrong { background: rgba(239, 68, 68, 0.16); border-color: var(--red); color: #fca5a5; }
+
+  .capstone-box {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), rgba(168, 85, 247, 0.08));
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+  .capstone-box h4 { color: var(--accent); font-size: 12px; text-transform: uppercase; margin-bottom: 5px; }
+
+  .lesson-footer-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  /* Right Pane: Lab Objectives + Interactive Sandbox Terminal */
+  .lab-pane {
+    display: flex;
+    flex-direction: column;
+    background: #06090e;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .objectives-panel {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    max-height: 36%;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .obj-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .obj-header h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); }
+  .obj-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .obj-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    padding: 7px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .obj-item.completed {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.08);
+    color: #a7f3d0;
+  }
+  .obj-check { font-family: var(--font-mono); font-weight: 700; flex-shrink: 0; }
+
+  .terminal-toolbar {
+    background: #0d121a;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+  }
+  .term-dots { display: flex; gap: 6px; align-items: center; min-width: 0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot.r { background: #ef4444; }
+  .dot.y { background: #f59e0b; }
+  .dot.g { background: #10b981; }
+
+  #terminal-output {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: auto;
+    padding: 12px 14px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #d1d9e6;
+  }
+  .t-prompt { color: var(--accent); font-weight: 700; }
+  .t-cmd { color: #ffffff; font-weight: 600; }
+  .t-err { color: #f87171; }
+  .t-warn { color: #fbbf24; }
+  .t-info { color: #38bdf8; }
+  .t-ok { color: #34d399; }
+
+  .quick-keys-bar {
+    display: flex;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #0b0f17;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .quick-keys-bar::-webkit-scrollbar { display: none; }
+  .qkey {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 10px;
+    min-height: 30px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .qkey:hover { color: var(--text); border-color: var(--accent); }
+
+  .terminal-input-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: #0a0e15;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #prompt-label { color: var(--accent); font-weight: 700; white-space: nowrap; font-size: 12px; }
+  #cmd-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    outline: none;
+    min-height: 34px;
+  }
+
+  /* Mobile Bottom View Switcher (Android & Narrow Viewports) */
+  .mobile-switcher {
+    display: none;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 4px 10px calc(4px + env(safe-area-inset-bottom));
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 35;
+  }
+  .mobile-tab {
+    flex: 1;
+    min-height: 44px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .mobile-tab.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 11, 0.84);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    width: 100%;
+    max-width: 820px;
+    max-height: 88dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .modal-header {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .modal-footer {
+    padding: 11px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    background: var(--surface-2);
+  }
+  textarea.vim-area {
+    width: 100%;
+    height: 280px;
+    background: #06090e;
+    color: #e6edf3;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .incident-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .incident-card h4 { color: var(--amber); font-size: 14px; margin-bottom: 4px; }
+  .incident-card p { font-size: 12.5px; color: var(--text-muted); }
+
+  /* Responsive Breakpoints: Tablet & Mobile Android First */
+  @media (max-width: 1240px) {
+    .env-pills { display: none; }
+  }
+
+  @media (max-width: 960px) {
+    .drawer-toggle { display: inline-flex; }
+
+    .workspace {
+      display: block;
+      position: relative;
+    }
+
+    aside {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: min(320px, 86vw);
+      z-index: 50;
+      transform: translateX(-105%);
+      transition: transform 0.22s ease;
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.7);
+    }
+    aside.drawer-open {
+      transform: translateX(0);
+    }
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .lesson-pane, .lab-pane {
+      width: 100%;
+      height: 100%;
+      border-right: none;
+    }
+
+    body[data-mobile-view="lesson"] .lab-pane { display: none; }
+    body[data-mobile-view="lab"] .lesson-pane { display: none; }
+
+    .mobile-switcher {
+      display: flex;
+    }
+
+    .lesson-pane {
+      padding: 16px 14px 26px;
+    }
+
+    h1.lesson-title { font-size: 18.5px; }
+    .pce-row { grid-template-columns: 1fr; gap: 4px; }
+    .flag-grid { grid-template-columns: 1fr; gap: 4px; }
+    .header-actions .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body data-mobile-view="lesson">
+
+<header>
+  <div class="brand-group">
+    <button class="drawer-toggle" onclick="toggleDrawer()" aria-label="Open Curriculum Menu" title="Curriculum Modules">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" style="flex-shrink:0;">
+        <rect x="2" y="3" width="20" height="18" rx="3"></rect>
+        <polyline points="7 9 11 12 7 15"></polyline>
+        <line x1="13" y1="15" x2="17" y2="15"></line>
+      </svg>
+      <span>Linux &amp; AI Infra Mastery</span>
+      <span class="brand-badge">v4.0</span>
+    </div>
+  </div>
+  <div class="env-pills">
+    <span class="env-pill">Ubuntu 26.04 LTS / RHEL 10</span>
+    <span class="env-pill">Kernel 6.18 + NVIDIA CUDA</span>
+    <span class="env-pill">12 Modules • 24 Labs</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ai" onclick="openAiMentorModal()">AI Mentor</button>
+    <button class="btn btn-danger" onclick="openIncidentsModal()">War Room (6)</button>
+    <button class="btn hide-sm" onclick="resetSandbox()">Reset VM</button>
+    <button class="btn btn-primary" onclick="openPortfolioModal()">Capstone</button>
+  </div>
+</header>
+
+<div class="progress-strip">
+  <div class="tier-filter" role="tablist" aria-label="Course Tracks">
+    <button class="tier-chip active" onclick="setTierFilter('all', this)">All (12)</button>
+    <button class="tier-chip" onclick="setTierFilter('beginner', this)">01. Beginner</button>
+    <button class="tier-chip" onclick="setTierFilter('sysadmin', this)">02. SysAdmin</button>
+    <button class="tier-chip" onclick="setTierFilter('sre', this)">03. SRE</button>
+    <button class="tier-chip" onclick="setTierFilter('ai', this)">04. AI Infra</button>
+  </div>
+  <div class="progress-meta">
+    <span id="active-incident-banner" style="color:var(--text-muted);">Mode: <strong>Guided</strong></span>
+    <span id="save-status-badge" style="color:var(--accent);font-family:var(--font-mono);font-size:11px;">● Saved</span>
+    <span id="progress-text">0 / 27 (0%)</span>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+
+<div class="workspace">
+  <aside id="sidebar-nav" aria-label="Course Curriculum"></aside>
+  <main class="lesson-pane" id="lesson-content"></main>
+  <section class="lab-pane" aria-label="Interactive Terminal Lab">
+    <div class="objectives-panel">
+      <div class="obj-header">
+        <h3 id="lab-title">Lab Objectives</h3>
+        <button class="copy-mini" onclick="showHint()">Hint</button>
+      </div>
+      <ul class="obj-list" id="objectives-list"></ul>
+    </div>
+    <div class="terminal-toolbar">
+      <div class="term-dots">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span style="margin-left:6px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">sysadmin@ai-gpu-node01</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="copy-mini" onclick="resetSandbox()">Reset VM</button>
+        <button class="copy-mini" onclick="clearTerminal()">Clear</button>
+      </div>
+    </div>
+    <div id="terminal-output" role="log" aria-live="polite"></div>
+    <div class="quick-keys-bar" aria-label="Mobile Terminal Shortcuts">
+      <button class="qkey" onclick="insertToken('help')">help</button>
+      <button class="qkey" onclick="insertToken('ls -la')">ls -la</button>
+      <button class="qkey" onclick="insertToken(' | ')">| (pipe)</button>
+      <button class="qkey" onclick="insertToken(' && ')">&amp;&amp;</button>
+      <button class="qkey" onclick="insertToken('nvidia-smi')">nvidia-smi</button>
+      <button class="qkey" onclick="insertToken('ss -tulpn')">ss -tulpn</button>
+      <button class="qkey" onclick="historyStep(-1)">↑ Prev</button>
+    </div>
+    <div class="terminal-input-row">
+      <span id="prompt-label">sysadmin@ai-gpu-node01:~$</span>
+      <input type="text" id="cmd-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type command (e.g. help, pwd, nvidia-smi)...">
+      <button class="btn btn-primary" style="min-height:36px;padding:4px 12px;" onclick="submitInputBtn()">Run</button>
+    </div>
+  </section>
+</div>
+
+<nav class="mobile-switcher" aria-label="Mobile View Switcher">
+  <button class="mobile-tab active" id="tab-lesson" onclick="setMobileView('lesson')">1. Lesson Guide</button>
+  <button class="mobile-tab" id="tab-lab" onclick="setMobileView('lab')">2. Live Terminal <span id="mobile-obj-badge" style="font-family:var(--font-mono);font-size:11px;"></span></button>
+</nav>
+
+<!-- Modal: Vim Editor -->
+<div class="modal-backdrop" id="vim-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="vim-filename">VIM - /etc/fstab</span>
+      <span style="font-size:11px;font-family:var(--font-mono);color:var(--text-muted);">:wq to save &amp; exit</span>
+    </div>
+    <div class="modal-body">
+      <textarea class="vim-area" id="vim-textarea" spellcheck="false"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeVim(false)">:q! (Discard)</button>
+      <button class="btn btn-primary" onclick="closeVim(true)">:wq (Save &amp; Quit)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Break-Fix Incidents -->
+<div class="modal-backdrop" id="incidents-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Production Break-Fix Incident War Room (6 Outages)</span>
+      <button class="copy-mini" onclick="closeModal('incidents-modal')">Close</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:14px;color:var(--text-muted);">Simulate real production outages across traditional Linux servers and GPU AI inference clusters. Diagnose the root cause in the terminal and restore service.</p>
+      <div id="incidents-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Offline AI SysAdmin Mentor -->
+<div class="modal-backdrop" id="ai-mentor-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Offline AI SysAdmin &amp; Kernel Mentor</span>
+      <button class="copy-mini" onclick="closeModal('ai-mentor-modal')">Close</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-muted);margin-bottom:12px;">Ask any Linux, systemd, networking, or AI GPU infrastructure question—or paste an error message to get root-cause analysis and exact commands.</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <input type="text" id="ai-question-input" style="flex:1;min-width:200px;background:#070a0e;border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:6px;font-size:13px;" placeholder="e.g. Why does CUDA out of memory happen?">
+        <button class="btn btn-ai" onclick="askAiMentor()">Analyze</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="copy-mini" onclick="setAiPrompt('How do I fix CUDA out of memory on a multi-GPU node?')">CUDA OOM</button>
+        <button class="copy-mini" onclick="setAiPrompt('Why is /etc/fstab dangerous without nofail?')">fstab nofail</button>
+        <button class="copy-mini" onclick="setAiPrompt('Difference between chmod 750 and 777')">chmod 750 vs 777</button>
+        <button class="copy-mini" onclick="setAiPrompt('How do cgroups isolate AI containers?')">cgroups &amp; GPUs</button>
+      </div>
+      <div id="ai-mentor-response" style="background:#070a0e;border:1px solid var(--border);border-radius:8px;padding:14px;font-size:13px;line-height:1.6;min-height:140px;white-space:pre-wrap;">Ready. Select a quick diagnostic topic above or ask a question about the current lab.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Capstone & Portfolio Export -->
+<div class="modal-backdrop" id="portfolio-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Capstone Toolkit, Backup &amp; Portfolio Export</span>
+      <button class="copy-mini" onclick="closeModal('portfolio-modal')">Close</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:12px;">Every module you verify builds your production <code class="inline">/opt/sysmaster/bin/sysmaster-audit</code> health &amp; GPU cluster diagnostic script and records verified competency evidence.</p>
+      <h4 style="font-size:12px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;">Live Generated Capstone Script Preview</h4>
+      <pre id="capstone-preview" style="background:#06090e;border:1px solid var(--border);padding:12px;border-radius:6px;font-family:var(--font-mono);font-size:12px;max-height:220px;overflow:auto;margin-bottom:14px;"></pre>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-primary" onclick="downloadFile('sysmaster-audit.sh', generateCapstoneScript())">Download sysmaster-audit.sh</button>
+        <button class="btn" onclick="downloadFile('Linux_AI_Infra_Portfolio.md', generatePortfolioMarkdown())">Download Portfolio (.md)</button>
+        <button class="btn" onclick="downloadFile('linux_ai_mastery_backup.json', exportJsonBackup())">Export Progress Backup (.json)</button>
+        <button class="btn btn-danger" onclick="resetAllProgress()">Clear All Saved Progress</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. CURRICULUM DATA (12 Modules, 24 Labs: Complete Beginner -> AI Engineer)
+// ============================================================================
+const MODULES = [
+  {
+    id: "m0",
+    tier: "beginner",
+    tierLabel: "Beginner",
+    title: "00. Absolute Beginner: First Terminal Steps",
+    lessons: [
+      {
+        id: "l0_1",
+        title: "0.1 Where Am I? (pwd, ls, cd, whoami)",
+        cert: "Zero-to-Hero Foundation",
+        pce: {
+          problem: "You connect to an unfamiliar Linux server and need to verify your identity, current directory, and hidden config files.",
+          command: "whoami && pwd && ls -la /home/sysadmin",
+          expected: "sysadmin / /home/sysadmin / full list including .bashrc"
+        },
+        analogy: "Opening a Linux terminal for the first time feels like being dropped into a dark room without a flashlight. <code class='inline'>pwd</code> turns on your GPS ('Print Working Directory'), <code class='inline'>ls</code> turns on the room lights so you can see every file, and <code class='inline'>cd</code> walks you through doorways into other folders.",
+        anatomy: [
+          {
+            cmd: "pwd && whoami",
+            flags: [
+              ["pwd", "Print Working Directory: prints the exact folder path you are currently standing in."],
+              ["whoami", "Prints your active Linux username (e.g., sysadmin or root)."]
+            ]
+          },
+          {
+            cmd: "ls -la /home/sysadmin",
+            flags: [
+              ["ls", "List directory contents."],
+              ["-l", "Long format: shows permissions, owner, file size, and last modified timestamp."],
+              ["-a", "All files: reveals hidden configuration files starting with a dot (like .bashrc)."]
+            ]
+          }
+        ],
+        trap: "Linux is strictly <strong>case-sensitive</strong>! <code class='inline'>Desktop</code> and <code class='inline'>desktop</code> are two completely different folders. Also, spaces in folder names require quotes like <code class='inline'>cd \"My Folder\"</code>.",
+        steps: [
+          "Check your current user and directory by running <code class='inline'>whoami</code> and <code class='inline'>pwd</code>.",
+          "List all files (including hidden dotfiles) with <code class='inline'>ls -la</code>.",
+          "Navigate to the <code class='inline'>/etc</code> directory using <code class='inline'>cd /etc</code> and return home with <code class='inline'>cd ~</code>."
+        ],
+        quiz: {
+          q: "Which flag tells 'ls' to reveal hidden files that start with a dot (e.g. .bashrc)?",
+          options: ["ls -h", "ls -a", "ls -r"],
+          answer: 1
+        },
+        capstoneNote: "Establishes shell navigation fluency required for all automated administrative scripts.",
+        hint: "Run: whoami && pwd && ls -la && cd /etc && cd ~",
+        objectives: [
+          { id: "o0_1_1", text: "Verify identity and location using whoami and pwd", check: (s) => s.history.some(c => c.includes("whoami")) && s.history.some(c => c.includes("pwd")) },
+          { id: "o0_1_2", text: "List hidden files using ls -la", check: (s) => s.history.some(c => c.includes("ls") && c.includes("a")) },
+          { id: "o0_1_3", text: "Navigate into /etc and return home (~)", check: (s) => s.history.some(c => c.includes("cd /etc")) && s.cwd === "/home/sysadmin" }
+        ]
+      },
+      {
+        id: "l0_2",
+        title: "0.2 Creating, Reading & Searching Files",
+        cert: "Zero-to-Hero Foundation",
+        pce: {
+          problem: "Create a workspace directory, write a configuration note, and search its contents without opening a GUI.",
+          command: "mkdir -p /home/sysadmin/notes && echo 'Linux Mastery Ready' > /home/sysadmin/notes/hello.txt && grep Mastery /home/sysadmin/notes/hello.txt",
+          expected: "Linux Mastery Ready"
+        },
+        analogy: "In Linux, you don't right-click to make a file. <code class='inline'>touch</code> stamps an empty file into existence, <code class='inline'>cat</code> dumps a file's contents onto your screen, and <code class='inline'>grep</code> acts like Ctrl+F across thousands of lines of text in milliseconds.",
+        anatomy: [
+          {
+            cmd: "grep -i 'error' /var/log/syslog",
+            flags: [
+              ["grep", "Global Regular Expression Print: searches text for matching patterns."],
+              ["-i", "Case-insensitive: matches 'Error', 'ERROR', and 'error'."]
+            ]
+          },
+          {
+            cmd: "cp /etc/app/config.conf /tmp/config.bak",
+            flags: [
+              ["cp", "Copy source file to a backup destination before editing."]
+            ]
+          }
+        ],
+        trap: "<code class='inline'>rm</code> (remove) has <strong>NO Recycle Bin</strong>! Once you delete a file with <code class='inline'>rm</code>, it is unlinked immediately from disk.",
+        steps: [
+          "Create a practice directory <code class='inline'>mkdir -p /home/sysadmin/notes</code> and create a file <code class='inline'>touch /home/sysadmin/notes/hello.txt</code>.",
+          "Write text into it using <code class='inline'>echo 'Linux Mastery Ready' > /home/sysadmin/notes/hello.txt</code>.",
+          "Read it back with <code class='inline'>cat /home/sysadmin/notes/hello.txt</code> and search for 'Mastery' using <code class='inline'>grep Mastery /home/sysadmin/notes/hello.txt</code>."
+        ],
+        quiz: {
+          q: "What happens when you delete a file using 'rm' in the Linux terminal?",
+          options: ["It moves to ~/.Trash for 30 days", "It is unlinked immediately with no Recycle Bin", "Linux asks for your root password first"],
+          answer: 1
+        },
+        capstoneNote: "Introduces safe backup-before-edit hygiene used in production change management.",
+        hint: "Run: mkdir -p /home/sysadmin/notes && echo 'Linux Mastery Ready' > /home/sysadmin/notes/hello.txt && cat /home/sysadmin/notes/hello.txt && grep Mastery /home/sysadmin/notes/hello.txt",
+        objectives: [
+          { id: "o0_2_1", text: "Create /home/sysadmin/notes/hello.txt with content", check: (s) => (s.fs["/home/sysadmin/notes/hello.txt"]?.content || "").includes("Linux Mastery") },
+          { id: "o0_2_2", text: "Search the file using grep", check: (s) => s.history.some(c => c.includes("grep") && c.includes("hello.txt")) }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m1",
+    tier: "beginner",
+    tierLabel: "Beginner",
+    title: "01. Navigation, Links & Streams",
+    lessons: [
+      {
+        id: "l1_1",
+        title: "1.1 Path Tracing & Hard vs. Soft Links",
+        cert: "RHCSA / LFCS Core",
+        pce: {
+          problem: "Point a centralized log shortcut to a rotating web server access log and verify its canonical destination.",
+          command: "ln -s /var/log/nginx/access.log /opt/sysmaster/logs/nginx.link && readlink -f /opt/sysmaster/logs/nginx.link",
+          expected: "/var/log/nginx/access.log"
+        },
+        analogy: "Think of a Linux filesystem like a giant office building. Every file is a physical filing cabinet (an 'inode' number). A <strong>Hard Link</strong> is a second doorway leading into the exact same room—if you board up one door, the room is still there. A <strong>Symbolic (Soft) Link</strong> is a sticky note pointing to the door—if the original file moves or is deleted, the sticky note becomes a broken link.",
+        anatomy: [
+          {
+            cmd: "ln -s /var/log/nginx/access.log /tmp/latest_access.log",
+            flags: [
+              ["ln", "The 'link' command used to connect filenames to storage inodes."],
+              ["-s", "Creates a Symbolic (soft) shortcut instead of a hard link. Always use full paths!"],
+              ["/var/log/...", "The real target file you want to point to."],
+              ["/tmp/latest...", "The new shortcut name you are creating."]
+            ]
+          },
+          {
+            cmd: "readlink -f /tmp/latest_access.log",
+            flags: [
+              ["readlink", "Follows a symbolic link to reveal what it actually points to."],
+              ["-f", "'Canonicalize'—follows every link in a chain until it hits the real physical file."]
+            ]
+          }
+        ],
+        trap: "Never use relative paths (like <code>ln -s access.log shortcut</code>) unless you are inside that exact directory, or the symlink will point to nowhere.",
+        steps: [
+          "Run <code class='inline'>mkdir -p /opt/sysmaster/bin /opt/sysmaster/logs</code> to build your capstone workspace in one command (<code class='inline'>-p</code> creates parent folders automatically).",
+          "Create a symbolic link: <code class='inline'>ln -s /var/log/nginx/access.log /opt/sysmaster/logs/nginx.link</code>",
+          "Verify its canonical target with <code class='inline'>readlink -f /opt/sysmaster/logs/nginx.link</code>."
+        ],
+        quiz: {
+          q: "What happens to a symbolic (soft) link if the original target file is deleted?",
+          options: ["The symlink retains a full copy of the data", "The symlink becomes a dangling/broken link", "Linux automatically converts it to a hard link"],
+          answer: 1
+        },
+        capstoneNote: "Initializes the /opt/sysmaster directory hierarchy for your Capstone Audit Suite.",
+        hint: "Run: mkdir -p /opt/sysmaster/bin /opt/sysmaster/logs && ln -s /var/log/nginx/access.log /opt/sysmaster/logs/nginx.link && readlink -f /opt/sysmaster/logs/nginx.link",
+        objectives: [
+          { id: "o1_1_1", text: "Create /opt/sysmaster/bin and /opt/sysmaster/logs directories", check: (s) => !!s.fs["/opt/sysmaster/bin"] && !!s.fs["/opt/sysmaster/logs"] },
+          { id: "o1_1_2", text: "Create symlink /opt/sysmaster/logs/nginx.link -> /var/log/nginx/access.log", check: (s) => s.fs["/opt/sysmaster/logs/nginx.link"]?.target === "/var/log/nginx/access.log" },
+          { id: "o1_1_3", text: "Trace target using readlink -f", check: (s) => s.history.some(c => c.includes("readlink -f") && c.includes("nginx.link")) }
+        ]
+      },
+      {
+        id: "l1_2",
+        title: "1.2 Stream Parsing (sed, awk, cut)",
+        cert: "RHCSA / Linux+",
+        pce: {
+          problem: "Update a production service port in-place without opening an editor and extract all local account names.",
+          command: "sed -i 's/PORT=8080/PORT=9000/g' /etc/app/config.conf && cut -d: -f1 /etc/passwd",
+          expected: "root, sysadmin, www-data (and PORT=9000 saved)"
+        },
+        analogy: "When a server has 50,000 log lines, opening a text editor freezes your screen. <code class='inline'>cut</code> is a paper slicer that chops columns by a delimiter (like <code class='inline'>:</code>), <code class='inline'>awk</code> is a smart spreadsheet scanner that grabs specific columns, and <code class='inline'>sed</code> is an automated find-and-replace robot.",
+        anatomy: [
+          {
+            cmd: "cut -d: -f1 /etc/passwd",
+            flags: [
+              ["cut", "Slices each line of text into columns."],
+              ["-d:", "Sets the Delimiter (column separator) to a colon ':'."],
+              ["-f1", "Extracts Field #1 (the username column in /etc/passwd)."]
+            ]
+          },
+          {
+            cmd: "sed -i 's/PORT=8080/PORT=9000/g' /etc/app/config.conf",
+            flags: [
+              ["sed", "Stream Editor for filtering and transforming text."],
+              ["-i", "In-place edit: saves changes directly back into the file."],
+              ["'s/old/new/g'", "Substitute 'old' with 'new' Globally across every match on each line."]
+            ]
+          }
+        ],
+        trap: "Always test <code class='inline'>sed</code> WITHOUT <code class='inline'>-i</code> first so you see the preview on screen before overwriting a live config file!",
+        steps: [
+          "Inspect <code class='inline'>/etc/app/config.conf</code> using <code class='inline'>cat /etc/app/config.conf</code>.",
+          "Change <code class='inline'>PORT=8080</code> to <code class='inline'>PORT=9000</code> in-place using <code class='inline'>sed -i 's/PORT=8080/PORT=9000/g' /etc/app/config.conf</code>.",
+          "Extract all usernames from <code class='inline'>/etc/passwd</code> using <code class='inline'>cut -d: -f1 /etc/passwd</code>."
+        ],
+        capstoneNote: "Adds user account extraction & config drift checks to sysmaster-audit.sh.",
+        hint: "Run: sed -i 's/PORT=8080/PORT=9000/g' /etc/app/config.conf && cut -d: -f1 /etc/passwd",
+        objectives: [
+          { id: "o1_2_1", text: "Update PORT=8080 to PORT=9000 in /etc/app/config.conf via sed -i", check: (s) => (s.fs["/etc/app/config.conf"]?.content || "").includes("PORT=9000") },
+          { id: "o1_2_2", text: "Extract column 1 usernames from /etc/passwd with cut -d: -f1", check: (s) => s.history.some(c => c.includes("cut") && c.includes("-f1") && c.includes("/etc/passwd")) }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m2",
+    tier: "sysadmin",
+    tierLabel: "SysAdmin",
+    title: "02. Users, Groups & Permissions",
+    lessons: [
+      {
+        id: "l2_1",
+        title: "2.1 Octal Permissions & Ownership (chmod/chown)",
+        cert: "RHCSA / LFCS / Linux+",
+        pce: {
+          problem: "Lock down an administrative binary directory so root owns it, sysadmins can read/execute, and other users have zero access.",
+          command: "chmod 750 /opt/sysmaster/bin && chown root:sysadmin /opt/sysmaster/bin",
+          expected: "drwxr-x--- (750) root:sysadmin /opt/sysmaster/bin"
+        },
+        analogy: "Every Linux file has three security badges: <strong>User (Owner)</strong>, <strong>Group</strong>, and <strong>Others (Everyone else)</strong>. Each badge gets a score from 0 to 7: <strong>Read = 4</strong>, <strong>Write = 2</strong>, <strong>Execute = 1</strong>. Add them up: <code class='inline'>7</code> (4+2+1) = full control, <code class='inline'>5</code> (4+0+1) = read & run, <code class='inline'>0</code> = locked out.",
+        anatomy: [
+          {
+            cmd: "chmod 750 /opt/sysmaster/bin",
+            flags: [
+              ["chmod", "Change Mode (file/directory access permissions)."],
+              ["7", "Owner gets Read(4)+Write(2)+Execute(1) = 7."],
+              ["5", "Group gets Read(4)+Execute(1) = 5 (can enter & run, cannot edit)."],
+              ["0", "Others get 0 (completely blocked)."]
+            ]
+          },
+          {
+            cmd: "chown root:sysadmin /opt/sysmaster/bin",
+            flags: [
+              ["chown", "Change Owner and Group of a file or folder."],
+              ["root:sysadmin", "Sets user owner to 'root' and group owner to 'sysadmin'."]
+            ]
+          }
+        ],
+        trap: "Never run <code class='inline'>chmod 777</code> to 'fix' permission errors—that lets any compromised web script overwrite your system binaries.",
+        steps: [
+          "Create a new admin user <code class='inline'>deploy</code> with <code class='inline'>useradd deploy</code>.",
+          "Set strict permissions <code class='inline'>750</code> on <code class='inline'>/opt/sysmaster/bin</code> using <code class='inline'>chmod 750 /opt/sysmaster/bin</code>.",
+          "Assign ownership to <code class='inline'>root:sysadmin</code> via <code class='inline'>chown root:sysadmin /opt/sysmaster/bin</code>."
+        ],
+        capstoneNote: "Enforces least-privilege 0750 security permissions on your audit toolkit.",
+        hint: "Run: useradd deploy && chmod 750 /opt/sysmaster/bin && chown root:sysadmin /opt/sysmaster/bin",
+        objectives: [
+          { id: "o2_1_1", text: "Create user 'deploy' using useradd", check: (s) => (s.fs["/etc/passwd"]?.content || "").includes("deploy:") },
+          { id: "o2_1_2", text: "Set mode 750 on /opt/sysmaster/bin", check: (s) => s.fs["/opt/sysmaster/bin"]?.mode === "750" },
+          { id: "o2_1_3", text: "Set owner root:sysadmin on /opt/sysmaster/bin", check: (s) => s.fs["/opt/sysmaster/bin"]?.owner === "root:sysadmin" }
+        ]
+      },
+      {
+        id: "l2_2",
+        title: "2.2 Sudoers & Granular ACLs (setfacl)",
+        cert: "RHCSA / LFCS",
+        pce: {
+          problem: "Grant a single deploy user read/traverse access to Nginx logs without adding them to the privileged adm group.",
+          command: "setfacl -m u:deploy:rx /var/log/nginx && getfacl /var/log/nginx",
+          expected: "user:deploy:r-x listed in getfacl output"
+        },
+        analogy: "Standard permissions only let you assign ONE user and ONE group to a file. What if you need to give a single auditor read access without adding them to the admin group? <strong>ACLs (Access Control Lists)</strong> let you staple extra VIP passes onto any file.",
+        anatomy: [
+          {
+            cmd: "setfacl -m u:deploy:rx /var/log/nginx",
+            flags: [
+              ["setfacl", "Set File Access Control List."],
+              ["-m", "Modify the existing ACL rules."],
+              ["u:deploy:rx", "Grant User 'deploy' Read (r) and Execute/Traverse (x) rights."]
+            ]
+          },
+          {
+            cmd: "sudo -l",
+            flags: [
+              ["sudo -l", "Lists which root commands your current user is allowed to run."]
+            ]
+          }
+        ],
+        trap: "Always edit <code class='inline'>/etc/sudoers</code> with <code class='inline'>visudo</code> (never raw <code class='inline'>vim</code>), because a single syntax typo in sudoers locks everyone out of root access!",
+        steps: [
+          "Audit your current sudo privileges with <code class='inline'>sudo -l</code>.",
+          "Grant user <code class='inline'>deploy</code> read+execute ACL access to <code class='inline'>/var/log/nginx</code> using <code class='inline'>setfacl -m u:deploy:rx /var/log/nginx</code>.",
+          "Verify the ACL rule with <code class='inline'>getfacl /var/log/nginx</code>."
+        ],
+        capstoneNote: "Adds world-writable directory & sudoers privilege auditing.",
+        hint: "Run: sudo -l && setfacl -m u:deploy:rx /var/log/nginx && getfacl /var/log/nginx",
+        objectives: [
+          { id: "o2_2_1", text: "Audit sudo privileges with sudo -l", check: (s) => s.history.some(c => c.trim() === "sudo -l") },
+          { id: "o2_2_2", text: "Apply ACL u:deploy:rx on /var/log/nginx", check: (s) => (s.fs["/var/log/nginx"]?.acl || []).includes("user:deploy:r-x") }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m3",
+    tier: "sysadmin",
+    tierLabel: "SysAdmin",
+    title: "03. Storage, fstab & LVM",
+    lessons: [
+      {
+        id: "l3_1",
+        title: "3.1 Block Devices, UUIDs & Safe /etc/fstab",
+        cert: "RHCSA / LFCS / Linux+",
+        pce: {
+          problem: "Persistently mount a secondary ext4 data disk by UUID without risking an Emergency Mode boot failure if detached.",
+          command: "lsblk -f && mount -a",
+          expected: "/mnt/storage mounted cleanly with defaults,nofail"
+        },
+        analogy: "Device names like <code class='inline'>/dev/sdb1</code> can swap letters if you plug in a USB drive before rebooting. A <strong>UUID</strong> is a permanent serial number burned into the filesystem itself. Putting the UUID into <code class='inline'>/etc/fstab</code> ensures Linux always mounts the exact right drive at boot.",
+        anatomy: [
+          {
+            cmd: "lsblk -f",
+            flags: [
+              ["lsblk", "List Block Devices (physical disks and partitions) as a tree."],
+              ["-f", "Shows Filesystem type (ext4, xfs, vfat), labels, UUIDs, and mountpoints."]
+            ]
+          },
+          {
+            cmd: "mount -a",
+            flags: [
+              ["mount -a", "Reads /etc/fstab and mounts everything immediately. Crucial safety test before rebooting!"]
+            ]
+          }
+        ],
+        trap: "If you add a secondary data drive to <code class='inline'>/etc/fstab</code> without the <code class='inline'>nofail</code> option and that drive is unplugged later, Linux will refuse to boot and drop into Emergency Mode!",
+        steps: [
+          "Run <code class='inline'>lsblk -f</code> to discover the unmounted <code class='inline'>/dev/sdb1</code> partition and copy its UUID (<code class='inline'>9f8e7d6c-5b4a-3210-fedc-ba9876543210</code>).",
+          "Create the mount directory: <code class='inline'>mkdir -p /mnt/storage</code>.",
+          "Open <code class='inline'>vim /etc/fstab</code> and add:<br><code class='inline'>UUID=9f8e7d6c-5b4a-3210-fedc-ba9876543210 /mnt/storage ext4 defaults,nofail 0 2</code>",
+          "Test and activate the mount immediately with <code class='inline'>mount -a</code>."
+        ],
+        capstoneNote: "Adds disk usage (df -hT) and inode exhaustion (df -i) checks.",
+        hint: "Run lsblk -f, mkdir -p /mnt/storage, edit /etc/fstab with vim /etc/fstab to add the UUID line with defaults,nofail, then run mount -a.",
+        objectives: [
+          { id: "o3_1_1", text: "Inspect block UUIDs with lsblk -f", check: (s) => s.history.some(c => c.includes("lsblk")) },
+          { id: "o3_1_2", text: "Add /dev/sdb1 UUID entry with nofail to /etc/fstab", check: (s) => (s.fs["/etc/fstab"]?.content || "").includes("9f8e7d6c-5b4a-3210-fedc-ba9876543210") && (s.fs["/etc/fstab"]?.content || "").includes("nofail") },
+          { id: "o3_1_3", text: "Mount /mnt/storage cleanly via mount -a", check: (s) => s.mounts.some(m => m.point === "/mnt/storage") }
+        ]
+      },
+      {
+        id: "l3_2",
+        title: "3.2 Logical Volume Manager (LVM) Live Resize",
+        cert: "RHCSA / LFCS",
+        pce: {
+          problem: "Expand an application volume by +10GB live with zero downtime and resize its ext4 filesystem simultaneously.",
+          command: "lvextend -r -L +10G /dev/vg_data/lv_apps && df -hT",
+          expected: "Logical volume resized from 20.00 GiB to 30.00 GiB"
+        },
+        analogy: "Traditional partitions are rigid concrete walls—if <code class='inline'>/var</code> fills up, you have to back up, wipe, and repartition. <strong>LVM</strong> pools physical disks into a flexible storage tank (<strong>Volume Group</strong>) so you can grow volumes live while applications stay online.",
+        anatomy: [
+          {
+            cmd: "lvextend -r -L +10G /dev/vg_data/lv_apps",
+            flags: [
+              ["lvextend", "Expands a Logical Volume."],
+              ["-r", "Resize filesystem automatically (runs resize2fs/xfs_growfs so you don't forget!)."],
+              ["-L +10G", "Adds 10 Gigabytes of space from the Volume Group pool."]
+            ]
+          }
+        ],
+        trap: "Forgetting <code class='inline'>-r</code> grows the container volume, but <code class='inline'>df -h</code> will still show the old size until you resize the filesystem inside it!",
+        steps: [
+          "Inspect current LVM volumes with <code class='inline'>lvs</code> and volume group free space with <code class='inline'>vgs</code>.",
+          "Extend <code class='inline'>/dev/vg_data/lv_apps</code> by 10GB AND resize its filesystem in one step: <code class='inline'>lvextend -r -L +10G /dev/vg_data/lv_apps</code>.",
+          "Confirm the expanded size with <code class='inline'>df -hT</code>."
+        ],
+        capstoneNote: "Integrates LVM health & capacity reporting into sysmaster-audit.sh.",
+        hint: "Run: lvs && lvextend -r -L +10G /dev/vg_data/lv_apps && df -hT",
+        objectives: [
+          { id: "o3_2_1", text: "Extend /dev/vg_data/lv_apps by +10G with -r flag", check: (s) => s.lvm.lvSize >= 30 },
+          { id: "o3_2_2", text: "Verify expanded filesystem via df -hT", check: (s) => s.history.some(c => c.startsWith("df")) }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m4",
+    tier: "sysadmin",
+    tierLabel: "SysAdmin",
+    title: "04. Services & Boot (systemd)",
+    lessons: [
+      {
+        id: "l4_1",
+        title: "4.1 systemd Lifecycle & journalctl Debugging",
+        cert: "RHCSA / LFCS / Linux+",
+        pce: {
+          problem: "Nginx fails to start after a configuration edit. Diagnose the exact syntax line via journalctl, patch it, and enable at boot.",
+          command: "journalctl -xeu nginx.service && sed -i 's/listen_port/listen/g' /etc/nginx/nginx.conf && systemctl enable --now nginx",
+          expected: "nginx.service is now active (running) and enabled"
+        },
+        analogy: "<strong>systemd</strong> (PID 1) is the air-traffic controller of Linux. It starts every background service in parallel at boot, restarts them if they crash, and records their black-box flight logs inside <code class='inline'>journalctl</code>.",
+        anatomy: [
+          {
+            cmd: "systemctl enable --now nginx",
+            flags: [
+              ["systemctl", "Main control utility for systemd services and targets."],
+              ["enable", "Configures the service to auto-start every time the server reboots."],
+              ["--now", "Also starts the service immediately in the current session (combines start + enable)."]
+            ]
+          },
+          {
+            cmd: "journalctl -xeu nginx.service",
+            flags: [
+              ["-x", "Adds helpful explanatory catalog text to errors."],
+              ["-e", "Jumps straight to the end (most recent log lines)."],
+              ["-u nginx.service", "Filters logs strictly to the nginx unit."]
+            ]
+          }
+        ],
+        trap: "Running <code class='inline'>systemctl start nginx</code> only starts it right now—if the server reboots at 3 AM, it stays dead unless you also ran <code class='inline'>enable</code>!",
+        steps: [
+          "Check why <code class='inline'>nginx</code> is failing using <code class='inline'>systemctl status nginx</code> and <code class='inline'>journalctl -xeu nginx.service</code>.",
+          "Notice the log shows a typo in <code class='inline'>/etc/nginx/nginx.conf</code> (<code class='inline'>listen_port</code> instead of <code class='inline'>listen</code>). Fix it with <code class='inline'>sed -i 's/listen_port/listen/g' /etc/nginx/nginx.conf</code>.",
+          "Start and enable Nginx in one command: <code class='inline'>systemctl enable --now nginx</code>."
+        ],
+        capstoneNote: "Adds failed systemd unit detection (systemctl --failed) to your audit script.",
+        hint: "Run: journalctl -xeu nginx.service && sed -i 's/listen_port/listen/g' /etc/nginx/nginx.conf && systemctl enable --now nginx",
+        objectives: [
+          { id: "o4_1_1", text: "Inspect nginx failure logs with journalctl -xeu nginx.service", check: (s) => s.history.some(c => c.includes("journalctl") && c.includes("nginx")) },
+          { id: "o4_1_2", text: "Fix 'listen_port' syntax bug in /etc/nginx/nginx.conf", check: (s) => !(s.fs["/etc/nginx/nginx.conf"]?.content || "").includes("listen_port") },
+          { id: "o4_1_3", text: "Start and enable nginx service (active + enabled)", check: (s) => s.services.nginx?.active && s.services.nginx?.enabled }
+        ]
+      },
+      {
+        id: "l4_2",
+        title: "4.2 Writing a Custom systemd Service Unit",
+        cert: "RHCSA / LFCS",
+        pce: {
+          problem: "Register a custom administrative health check script as an OS-managed background unit.",
+          command: "systemctl daemon-reload && systemctl enable --now sysmaster-audit.service",
+          expected: "sysmaster-audit.service is now active (running)"
+        },
+        analogy: "Want your own Python or Bash script to run like a pro enterprise daemon with automatic restarts? Drop a 10-line <code class='inline'>.service</code> file into <code class='inline'>/etc/systemd/system/</code> and tell systemd to reload its blueprints.",
+        anatomy: [
+          {
+            cmd: "systemctl daemon-reload",
+            flags: [
+              ["daemon-reload", "Forces systemd to re-read unit files from disk after you create or edit a .service file."]
+            ]
+          }
+        ],
+        trap: "If you edit a <code class='inline'>.service</code> file and forget <code class='inline'>systemctl daemon-reload</code>, systemd keeps running the old cached version in RAM.",
+        steps: [
+          "Open <code class='inline'>vim /etc/systemd/system/sysmaster-audit.service</code> to inspect the unit template.",
+          "Save it with <code class='inline'>:wq</code>, then run <code class='inline'>systemctl daemon-reload</code>.",
+          "Enable and start your custom service: <code class='inline'>systemctl enable --now sysmaster-audit.service</code>."
+        ],
+        capstoneNote: "Registers your Capstone Audit Script as a managed OS background service.",
+        hint: "Run: vim /etc/systemd/system/sysmaster-audit.service (click :wq), then systemctl daemon-reload && systemctl enable --now sysmaster-audit.service",
+        objectives: [
+          { id: "o4_2_1", text: "Reload systemd manager configuration (systemctl daemon-reload)", check: (s) => s.history.some(c => c.includes("daemon-reload")) },
+          { id: "o4_2_2", text: "Start & enable sysmaster-audit.service", check: (s) => s.services["sysmaster-audit"]?.active && s.services["sysmaster-audit"]?.enabled }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m5",
+    tier: "sre",
+    tierLabel: "SRE",
+    title: "05. Process & Memory Forensics",
+    lessons: [
+      {
+        id: "l5_1",
+        title: "5.1 Hunting Port Blockers & Signals (lsof / kill)",
+        cert: "RHCSA / Linux+",
+        pce: {
+          problem: "An unknown process is holding TCP port 8080. Identify its PID and send a graceful termination signal.",
+          command: "lsof -i :8080 && kill -15 4412",
+          expected: "PID 4412 identified and terminated gracefully"
+        },
+        analogy: "Two programs cannot listen on the exact same network port (like Port 8080) at the same time—it's like two people trying to answer the same phone extension. <code class='inline'>lsof</code> tells you who is holding the line, and <code class='inline'>kill</code> sends a polite hang-up signal (<code class='inline'>-15</code>) or pulls the plug (<code class='inline'>-9</code>).",
+        anatomy: [
+          {
+            cmd: "lsof -i :8080",
+            flags: [
+              ["lsof", "List Open Files (in Linux, network sockets are treated as files!)."],
+              ["-i :8080", "Filters strictly for processes bound to Internet port 8080."]
+            ]
+          },
+          {
+            cmd: "kill -15 4412",
+            flags: [
+              ["-15 (SIGTERM)", "Polite termination: lets the app close files and flush buffers safely."],
+              ["-9 (SIGKILL)", "Nuclear kill by the kernel: instant death, use only if -15 hangs."]
+            ]
+          }
+        ],
+        trap: "Never reach for <code class='inline'>kill -9</code> first on a database or file server—it can corrupt open writes. Always try <code class='inline'>kill -15</code> first.",
+        steps: [
+          "Check memory and swap usage with <code class='inline'>free -h</code>.",
+          "Find which rogue process is squatting on port 8080 using <code class='inline'>lsof -i :8080</code>.",
+          "Terminate its PID gracefully using <code class='inline'>kill -15 4412</code>."
+        ],
+        capstoneNote: "Adds top RAM/CPU process & open socket auditing to sysmaster-audit.sh.",
+        hint: "Run: free -h && lsof -i :8080 && kill -15 4412",
+        objectives: [
+          { id: "o5_1_1", text: "Check RAM & Swap buffers with free -h", check: (s) => s.history.some(c => c.startsWith("free")) },
+          { id: "o5_1_2", text: "Identify port 8080 holder via lsof -i :8080", check: (s) => s.history.some(c => c.includes("lsof") && c.includes("8080")) },
+          { id: "o5_1_3", text: "Terminate rogue process PID 4412", check: (s) => !s.processes.some(p => p.pid === 4412) }
+        ]
+      },
+      {
+        id: "l5_2",
+        title: "5.2 Syscall & Kernel Forensics (strace / dmesg)",
+        cert: "LFCS / Linux+",
+        pce: {
+          problem: "A compiled worker daemon exits without useful logs. Trace its kernel file syscalls to find the missing config path.",
+          command: "strace -f -p 5102 -o /tmp/trace.log && cat /tmp/trace.log",
+          expected: "openat(..., \"/etc/app/worker.cfg\", O_RDONLY) = -1 ENOENT"
+        },
+        analogy: "When a compiled program crashes with a useless 'Error' message, <code class='inline'>strace</code> acts like an X-ray machine—showing every single file, network socket, and permission check the program asks the Linux kernel to perform in real time.",
+        anatomy: [
+          {
+            cmd: "strace -f -p 5102 -o /tmp/trace.log",
+            flags: [
+              ["strace", "System Call Tracer."],
+              ["-f", "Follow child processes forked by the main process."],
+              ["-p 5102", "Attach to running Process ID 5102."],
+              ["-o /tmp/trace.log", "Save the trace stream into a file so it doesn't flood your terminal."]
+            ]
+          }
+        ],
+        trap: "<code class='inline'>strace</code> slows down the target process noticeably while attached—never leave it running indefinitely on a high-traffic production database.",
+        steps: [
+          "Check recent kernel hardware/driver warnings with <code class='inline'>dmesg -T --level=err,warn</code>.",
+          "Trace PID 5102 to <code class='inline'>/tmp/trace.log</code> using <code class='inline'>strace -f -p 5102 -o /tmp/trace.log</code>.",
+          "Read the trace output with <code class='inline'>cat /tmp/trace.log</code> to see which missing config file caused <code class='inline'>ENOENT</code>."
+        ],
+        capstoneNote: "Adds kernel ring-buffer error scanning (dmesg) to your audit toolkit.",
+        hint: "Run: dmesg -T --level=err,warn && strace -f -p 5102 -o /tmp/trace.log && cat /tmp/trace.log",
+        objectives: [
+          { id: "o5_2_1", text: "Inspect kernel warnings via dmesg -T --level=err,warn", check: (s) => s.history.some(c => c.includes("dmesg")) },
+          { id: "o5_2_2", text: "Capture syscall trace of PID 5102 to /tmp/trace.log", check: (s) => !!s.fs["/tmp/trace.log"] }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m6",
+    tier: "sre",
+    tierLabel: "SRE",
+    title: "06. Networking, Firewall & SSH",
+    lessons: [
+      {
+        id: "l6_1",
+        title: "6.1 Modern Sockets (ss) & Safe Firewalling (ufw)",
+        cert: "RHCSA / LFCS / Linux+",
+        pce: {
+          problem: "Audit open TCP/UDP ports and enable a host firewall without locking out your active SSH session.",
+          command: "ss -tulpn && ufw allow 22/tcp && ufw allow 443/tcp && ufw enable",
+          expected: "Firewall is active and enabled on system startup"
+        },
+        analogy: "Legacy tools like <code class='inline'>ifconfig</code> and <code class='inline'>netstat</code> were deprecated over a decade ago. Modern Linux uses <code class='inline'>ip</code> and <code class='inline'>ss</code> (Socket Statistics), which talk directly to the kernel netlink interface and run 10x faster.",
+        anatomy: [
+          {
+            cmd: "ss -tulpn",
+            flags: [
+              ["ss", "Socket Statistics (replaces netstat)."],
+              ["-t -u", "Show TCP (-t) and UDP (-u) sockets."],
+              ["-l", "Show only Listening server ports waiting for connections."],
+              ["-p -n", "Show Process PID/name (-p) and Numeric port numbers (-n)."]
+            ]
+          }
+        ],
+        trap: "<strong>CRITICAL ROOKIE MISTAKE:</strong> Never run <code class='inline'>ufw enable</code> BEFORE running <code class='inline'>ufw allow 22/tcp</code>! Enabling a default-deny firewall without allowing SSH immediately locks you out of a remote cloud server.",
+        steps: [
+          "Inspect active IP addresses with <code class='inline'>ip a</code> and listening ports with <code class='inline'>ss -tulpn</code>.",
+          "Allow SSH (22/tcp) and HTTPS (443/tcp) FIRST: <code class='inline'>ufw allow 22/tcp</code> and <code class='inline'>ufw allow 443/tcp</code>.",
+          "Now safely activate the firewall: <code class='inline'>ufw enable</code>."
+        ],
+        capstoneNote: "Audits listening ports & verifies firewall active status.",
+        hint: "Run: ip a && ss -tulpn && ufw allow 22/tcp && ufw allow 443/tcp && ufw enable",
+        objectives: [
+          { id: "o6_1_1", text: "Inspect listening sockets using ss -tulpn", check: (s) => s.history.some(c => c.includes("ss") && c.includes("tulpn")) },
+          { id: "o6_1_2", text: "Allow 22/tcp and 443/tcp before enabling ufw", check: (s) => s.firewall.rules.includes("22/tcp") && s.firewall.rules.includes("443/tcp") },
+          { id: "o6_1_3", text: "Enable UFW firewall safely", check: (s) => s.firewall.enabled === true }
+        ]
+      },
+      {
+        id: "l6_2",
+        title: "6.2 Hardening SSH Daemon (/etc/ssh/sshd_config)",
+        cert: "RHCSA / LFCS / Linux+",
+        pce: {
+          problem: "Disable direct root SSH login and validate sshd configuration syntax before reloading the live daemon.",
+          command: "sed -i 's/PermitRootLogin yes/PermitRootLogin no/g' /etc/ssh/sshd_config && sshd -t && systemctl reload sshd",
+          expected: "sshd: /etc/ssh/sshd_config syntax OK"
+        },
+        analogy: "Automated bots scan the internet 24/7 trying thousands of passwords against the <code class='inline'>root</code> account on port 22. Disabling direct root SSH login forces attackers to guess both a username AND an SSH cryptographic key.",
+        anatomy: [
+          {
+            cmd: "sshd -t",
+            flags: [
+              ["sshd -t", "Test mode: validates /etc/ssh/sshd_config syntax before restarting SSH so you don't break remote access."]
+            ]
+          }
+        ],
+        trap: "Always keep your existing SSH terminal open while restarting <code class='inline'>sshd</code>, and test a second login in a new window before disconnecting!",
+        steps: [
+          "Inspect failed SSH login attempts in <code class='inline'>/var/log/auth.log</code>.",
+          "Set <code class='inline'>PermitRootLogin no</code> in <code class='inline'>/etc/ssh/sshd_config</code> using <code class='inline'>sed -i 's/PermitRootLogin yes/PermitRootLogin no/g' /etc/ssh/sshd_config</code>.",
+          "Validate config syntax with <code class='inline'>sshd -t</code> and reload SSH with <code class='inline'>systemctl reload sshd</code>."
+        ],
+        capstoneNote: "Adds PermitRootLogin check & failed auth.log IP counter to sysmaster-audit.sh.",
+        hint: "Run: sed -i 's/PermitRootLogin yes/PermitRootLogin no/g' /etc/ssh/sshd_config && sshd -t && systemctl reload sshd",
+        objectives: [
+          { id: "o6_2_1", text: "Disable direct root SSH login (PermitRootLogin no)", check: (s) => (s.fs["/etc/ssh/sshd_config"]?.content || "").includes("PermitRootLogin no") },
+          { id: "o6_2_2", text: "Validate sshd config syntax via sshd -t", check: (s) => s.history.some(c => c.trim() === "sshd -t") }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m7",
+    tier: "sre",
+    tierLabel: "SRE",
+    title: "07. Disaster Recovery & Security Audits",
+    lessons: [
+      {
+        id: "l7_1",
+        title: "7.1 Live USB chroot & GRUB Boot Rescue",
+        cert: "RHCSA (EX200) / LFCS",
+        pce: {
+          problem: "Recover a corrupted bootloader from a Live rescue environment by mounting the root disk, binding /dev, and running chroot.",
+          command: "mount /dev/sda2 /mnt && mount --bind /dev /mnt/dev && chroot /mnt && grub-install /dev/sda",
+          expected: "Installation finished. No error reported."
+        },
+        analogy: "When a server's bootloader is corrupted or the root password is lost, you boot from a Live USB rescue stick. Using <code class='inline'>chroot</code> ('change root') teleports your terminal inside the broken hard drive's OS so you can run <code class='inline'>grub-install</code> or <code class='inline'>passwd</code> as if you booted normally.",
+        anatomy: [
+          {
+            cmd: "mount --bind /dev /mnt/dev && chroot /mnt",
+            flags: [
+              ["mount --bind", "Mirrors live kernel virtual folders (/dev, /proc, /sys) into /mnt so tools inside chroot can see hardware drives."],
+              ["chroot /mnt", "Makes /mnt act as '/' (the root directory) for your current shell."]
+            ]
+          }
+        ],
+        trap: "On RHEL/Fedora systems using SELinux, resetting <code class='inline'>/etc/shadow</code> via <code class='inline'>init=/bin/bash</code> or <code class='inline'>rd.break</code> wipes its security label—you MUST run <code class='inline'>touch /.autorelabel</code> before rebooting!",
+        steps: [
+          "Mount the broken system's root partition <code class='inline'>/dev/sda2</code> onto <code class='inline'>/mnt</code>: <code class='inline'>mount /dev/sda2 /mnt</code>.",
+          "Bind the virtual kernel filesystems: <code class='inline'>mount --bind /dev /mnt/dev</code>.",
+          "Enter the rescued root environment with <code class='inline'>chroot /mnt</code> and repair GRUB via <code class='inline'>grub-install /dev/sda</code>."
+        ],
+        capstoneNote: "Documents verified GRUB2 & chroot recovery runbooks in your portfolio.",
+        hint: "Run: mount /dev/sda2 /mnt && mount --bind /dev /mnt/dev && chroot /mnt && grub-install /dev/sda",
+        objectives: [
+          { id: "o7_1_1", text: "Mount rescue partition /dev/sda2 to /mnt", check: (s) => s.mounts.some(m => m.dev === "/dev/sda2" && m.point === "/mnt") },
+          { id: "o7_1_2", text: "Enter rescued OS with chroot /mnt & run grub-install", check: (s) => s.history.some(c => c.includes("chroot /mnt")) && s.history.some(c => c.includes("grub-install")) }
+        ]
+      },
+      {
+        id: "l7_2",
+        title: "7.2 Hunting SUID Backdoors & Rogue Cron Jobs",
+        cert: "LFCS / Linux+ Security",
+        pce: {
+          problem: "Audit the filesystem for unauthorized SUID root binaries and strip the special permission bit from a rogue helper.",
+          command: "find / -perm -4000 -type f 2>/dev/null && chmod u-s /usr/local/bin/backup-helper",
+          expected: "SUID bit stripped from /usr/local/bin/backup-helper (mode 755)"
+        },
+        analogy: "A binary with the <strong>SUID bit (<code class='inline'>4000</code>)</strong> runs with the powers of the file's owner (usually <code class='inline'>root</code>), even when launched by a low-level user. Attackers often hide a rogue SUID copy of <code class='inline'>bash</code> or <code class='inline'>find</code> to escalate privileges.",
+        anatomy: [
+          {
+            cmd: "find / -perm -4000 -type f 2>/dev/null",
+            flags: [
+              ["find /", "Searches the entire directory tree starting at root."],
+              ["-perm -4000", "Matches files that have the SUID special permission bit set."],
+              ["2>/dev/null", "Silences 'Permission denied' errors into the black hole /dev/null."]
+            ]
+          }
+        ],
+        trap: "Legitimate binaries like <code class='inline'>/usr/bin/sudo</code> and <code class='inline'>/usr/bin/passwd</code> need SUID to work. Never strip SUID blindly—compare against known system binaries first!",
+        steps: [
+          "Scan the filesystem for SUID binaries: <code class='inline'>find / -perm -4000 -type f 2>/dev/null</code>.",
+          "Spot the suspicious binary <code class='inline'>/usr/local/bin/backup-helper</code> and strip its SUID bit: <code class='inline'>chmod u-s /usr/local/bin/backup-helper</code>.",
+          "Audit scheduled cron jobs with <code class='inline'>ls -la /etc/cron*</code>."
+        ],
+        capstoneNote: "Adds automated SUID baseline & cron audit checks to sysmaster-audit.sh.",
+        hint: "Run: find / -perm -4000 -type f 2>/dev/null && chmod u-s /usr/local/bin/backup-helper && ls -la /etc/cron*",
+        objectives: [
+          { id: "o7_2_1", text: "Scan for SUID files using find / -perm -4000", check: (s) => s.history.some(c => c.includes("find") && c.includes("4000")) },
+          { id: "o7_2_2", text: "Strip SUID bit from /usr/local/bin/backup-helper (chmod u-s)", check: (s) => s.fs["/usr/local/bin/backup-helper"]?.suid === false }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m8",
+    tier: "sre",
+    tierLabel: "SRE",
+    title: "08. Pipes, MAC & Rootless Containers",
+    lessons: [
+      {
+        id: "l8_1",
+        title: "8.1 File Descriptors, Pipes & $PATH Engineering",
+        cert: "RHCSA / LFCS / Linux+",
+        pce: {
+          problem: "Aggregate brute-force SSH attacker IPs from auth.log, register /opt/sysmaster/bin in $PATH, and compile your capstone audit script.",
+          command: "cat /var/log/auth.log | grep Failed | awk '{print $11}' | sort | uniq -c && export PATH=$PATH:/opt/sysmaster/bin && build-capstone && sysmaster-audit",
+          expected: "2 203.0.113.55 / 1 198.51.100.77 + full Health Report"
+        },
+        analogy: "Every Linux command has three plumbing pipes: <strong>0 (stdin)</strong> keyboard input, <strong>1 (stdout)</strong> normal output, and <strong>2 (stderr)</strong> error messages. Using <code class='inline'>|</code> (pipe) connects the stdout of one tool directly into the stdin of the next like Lego bricks.",
+        anatomy: [
+          {
+            cmd: "cat /var/log/auth.log | grep Failed | awk '{print $11}' | sort | uniq -c",
+            flags: [
+              ["grep Failed", "Filters only failed login lines."],
+              ["awk '{print $11}'", "Grabs column 11 (the attacker IP address)."],
+              ["sort | uniq -c", "Groups identical IPs together and counts how many times each attacked."]
+            ]
+          },
+          {
+            cmd: "export PATH=$PATH:/opt/sysmaster/bin",
+            flags: [
+              ["export PATH=...", "Adds your custom folder to Linux's command search list so you can run sysmaster-audit from anywhere."]
+            ]
+          }
+        ],
+        trap: "Always put <code class='inline'>2>&1</code> AFTER <code class='inline'>> file.log</code> (<code class='inline'>cmd > file.log 2>&1</code>). Reversing them sends stderr to the screen instead of the file!",
+        steps: [
+          "Run a 5-stage forensic pipeline on <code class='inline'>/var/log/auth.log</code>:<br><code class='inline'>cat /var/log/auth.log | grep Failed | awk '{print $11}' | sort | uniq -c</code>",
+          "Add your capstone bin folder to <code class='inline'>$PATH</code>: <code class='inline'>export PATH=$PATH:/opt/sysmaster/bin</code>.",
+          "Install and execute your capstone audit script: <code class='inline'>build-capstone && sysmaster-audit</code>."
+        ],
+        capstoneNote: "Compiles the complete, runnable /opt/sysmaster/bin/sysmaster-audit script!",
+        hint: "Run: cat /var/log/auth.log | grep Failed | awk '{print $11}' | sort | uniq -c && export PATH=$PATH:/opt/sysmaster/bin && build-capstone && sysmaster-audit",
+        objectives: [
+          { id: "o8_1_1", text: "Execute multi-stage pipe forensics on /var/log/auth.log", check: (s) => s.history.some(c => c.includes("|") && c.includes("uniq")) },
+          { id: "o8_1_2", text: "Append /opt/sysmaster/bin to $PATH", check: (s) => s.env.PATH.includes("/opt/sysmaster/bin") },
+          { id: "o8_1_3", text: "Build & execute sysmaster-audit capstone tool", check: (s) => s.history.some(c => c.trim() === "sysmaster-audit") }
+        ]
+      },
+      {
+        id: "l8_2",
+        title: "8.2 MAC Security (SELinux/AppArmor) & Podman",
+        cert: "RHCSA / LFCS Modern",
+        pce: {
+          problem: "Verify Mandatory Access Control enforcement profiles and inspect running rootless OCI containers.",
+          command: "aa-status && podman ps",
+          expected: "34 profiles in enforce mode + running rootless container list"
+        },
+        analogy: "Standard Linux permissions ask <em>'Who are you?'</em>. <strong>Mandatory Access Control (SELinux / AppArmor)</strong> asks <em>'What program are you, and is this specific folder labeled for you?'</em> Even if Nginx is hacked, SELinux blocks it from reading <code class='inline'>/home</code>. Containers use these exact same kernel namespaces and cgroups!",
+        anatomy: [
+          {
+            cmd: "getenforce && aa-status",
+            flags: [
+              ["getenforce", "Checks SELinux mode on RHEL/Fedora (Enforcing, Permissive, Disabled)."],
+              ["aa-status", "Lists active AppArmor confinement profiles on Ubuntu/Debian."]
+            ]
+          },
+          {
+            cmd: "podman ps",
+            flags: [
+              ["podman ps", "Lists running rootless OCI containers (which appear as isolated processes on the host kernel)."]
+            ]
+          }
+        ],
+        trap: "Never disable SELinux/AppArmor to fix a web server permission error—use <code class='inline'>restorecon -Rv /var/www/html</code> to fix the file's security label instead!",
+        steps: [
+          "Check Mandatory Access Control status using <code class='inline'>aa-status</code> (or <code class='inline'>getenforce</code>).",
+          "Inspect running rootless containers with <code class='inline'>podman ps</code>.",
+          "Run <code class='inline'>sysmaster-audit</code> to verify your baseline security report."
+        ],
+        capstoneNote: "Validates MAC & OCI container posture before entering the AI Engineering track.",
+        hint: "Run: aa-status && podman ps",
+        objectives: [
+          { id: "o8_2_1", text: "Verify MAC enforcement status (aa-status or getenforce)", check: (s) => s.history.some(c => c.includes("aa-status") || c.includes("getenforce")) },
+          { id: "o8_2_2", text: "Inspect running containers via podman ps", check: (s) => s.history.some(c => c.includes("podman ps")) }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m9",
+    tier: "ai",
+    tierLabel: "AI Eng",
+    title: "09. AI Infra: GPU, CUDA & VRAM Operations",
+    lessons: [
+      {
+        id: "l9_1",
+        title: "9.1 GPU Telemetry, NVLink & CUDA Persistence (nvidia-smi)",
+        cert: "AI Infrastructure / MLOps",
+        pce: {
+          problem: "Eliminate multi-second LLM cold-start latency on H100 GPUs and verify NVLink bandwidth between devices.",
+          command: "nvidia-smi && nvidia-smi topo -m && nvidia-smi -pm 1",
+          expected: "NV18 900 GB/s interconnect verified & Persistence Mode Enabled"
+        },
+        analogy: "In AI engineering, the CPU is merely the warehouse manager—the GPUs are the 10,000-worker assembly lines. <code class='inline'>nvidia-smi</code> is your X-ray dashboard into GPU temperature, PCIe/NVLink bandwidth, ECC memory errors, and which PyTorch or vLLM process is hogging VRAM.",
+        anatomy: [
+          {
+            cmd: "nvidia-smi -pm 1",
+            flags: [
+              ["nvidia-smi", "NVIDIA System Management Interface."],
+              ["-pm 1", "Enables Persistence Mode so the GPU driver stays initialized in kernel RAM, eliminating multi-second cold-start latency when loading LLMs."]
+            ]
+          },
+          {
+            cmd: "nvidia-smi topo -m",
+            flags: [
+              ["topo -m", "Displays the GPU interconnect matrix (NVLink vs PCIe) so tensor-parallel models don't bottleneck across slow CPU bridges."]
+            ]
+          }
+        ],
+        trap: "Always verify ECC (Error-Correcting Code) volatile uncorrectable errors on H100/A100 GPUs—a single bad VRAM bit silently corrupts model weights or causes NaN training losses!",
+        steps: [
+          "Inspect GPU utilization, VRAM allocation, and driver/CUDA version with <code class='inline'>nvidia-smi</code>.",
+          "Check multi-GPU NVLink topology using <code class='inline'>nvidia-smi topo -m</code>.",
+          "Enable GPU persistence mode via <code class='inline'>nvidia-smi -pm 1</code>."
+        ],
+        quiz: {
+          q: "Why do AI infrastructure engineers enable Persistence Mode (nvidia-smi -pm 1) on Linux GPU nodes?",
+          options: ["To overclock VRAM clock speeds by 50%", "To keep the NVIDIA kernel driver initialized and avoid multi-second model load delays", "To disable ECC memory checks"],
+          answer: 1
+        },
+        capstoneNote: "Adds GPU VRAM, temperature & ECC health telemetry to sysmaster-audit.sh.",
+        hint: "Run: nvidia-smi && nvidia-smi topo -m && nvidia-smi -pm 1",
+        objectives: [
+          { id: "o9_1_1", text: "Inspect GPU VRAM & processes via nvidia-smi", check: (s) => s.history.some(c => c.trim().startsWith("nvidia-smi")) },
+          { id: "o9_1_2", text: "Inspect NVLink topology with nvidia-smi topo -m", check: (s) => s.history.some(c => c.includes("topo -m")) },
+          { id: "o9_1_3", text: "Enable NVIDIA Persistence Mode (nvidia-smi -pm 1)", check: (s) => s.gpu.persistenceMode === true }
+        ]
+      },
+      {
+        id: "l9_2",
+        title: "9.2 Containerized GPU Passthrough (NVIDIA Container Toolkit)",
+        cert: "AI Infrastructure / MLOps",
+        pce: {
+          problem: "Launch a tensor-parallel vLLM inference container with GPU passthrough and 16GB /dev/shm to prevent SIGBUS crashes.",
+          command: "nvidia-ctk --version && docker run -d --gpus all --shm-size=16g --name vllm-prod vllm/vllm-openai",
+          expected: "Started container 'vllm-prod' (GPUs=all, /dev/shm=16g)"
+        },
+        analogy: "Standard Docker/Podman containers cannot see host GPUs because <code class='inline'>/dev/nvidia0</code> is hidden inside the container's device namespace. The <strong>NVIDIA Container Toolkit</strong> injects the host GPU device nodes and CUDA driver libraries directly into your inference container at runtime.",
+        anatomy: [
+          {
+            cmd: "docker run --gpus all --shm-size=16g vllm/vllm-openai:latest",
+            flags: [
+              ["--gpus all", "Exposes all host NVIDIA GPUs into the container via CDI / nvidia-container-runtime."],
+              ["--shm-size=16g", "Expands /dev/shm (shared memory) from Docker's tiny 64MB default so PyTorch DataLoaders and NCCL multi-GPU workers don't crash with Bus Error!"]
+            ]
+          }
+        ],
+        trap: "<strong>CLASSIC AI ENGINEER CRASH:</strong> Docker defaults <code class='inline'>/dev/shm</code> to 64MB. Multi-worker PyTorch training or tensor-parallel vLLM will crash with <code class='inline'>SIGBUS (Bus error)</code> unless you pass <code class='inline'>--shm-size=16g</code> or <code class='inline'>--ipc=host</code>!",
+        steps: [
+          "Verify NVIDIA Container Runtime configuration with <code class='inline'>nvidia-ctk --version</code>.",
+          "Inspect running AI containers via <code class='inline'>docker ps</code>.",
+          "Launch a GPU-enabled vLLM inference container with expanded shared memory: <code class='inline'>docker run -d --gpus all --shm-size=16g --name vllm-prod vllm/vllm-openai</code>."
+        ],
+        capstoneNote: "Audits GPU container runtime & /dev/shm sizing for multi-worker inference.",
+        hint: "Run: nvidia-ctk --version && docker run -d --gpus all --shm-size=16g --name vllm-prod vllm/vllm-openai",
+        objectives: [
+          { id: "o9_2_1", text: "Verify NVIDIA Container Toolkit (nvidia-ctk --version)", check: (s) => s.history.some(c => c.includes("nvidia-ctk")) },
+          { id: "o9_2_2", text: "Deploy GPU container with --gpus all and --shm-size=16g", check: (s) => s.containers.some(c => c.name === "vllm-prod" && c.shm === "16g") }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m10",
+    tier: "ai",
+    tierLabel: "AI Eng",
+    title: "10. AI Infra: Kernel Tuning, NUMA & Fast Model I/O",
+    lessons: [
+      {
+        id: "l10_1",
+        title: "10.1 Kernel sysctl Tuning, HugePages & ulimits for LLMs",
+        cert: "Principal AI Systems Engineer",
+        pce: {
+          problem: "Prevent Linux from swapping active LLM tensor pages to disk and raise open file descriptor limits for sharded weights.",
+          command: "sysctl -w vm.swappiness=1 && ulimit -n 1048576 && numactl --hardware",
+          expected: "vm.swappiness = 1, ulimit = 1048576, 2 NUMA nodes verified"
+        },
+        analogy: "Loading a 70-billion-parameter model (140GB of weights) touches millions of memory pages and thousands of network sockets simultaneously. Default Linux kernel settings are tuned for 1990s web servers—tuning <code class='inline'>sysctl</code>, <code class='inline'>vm.swappiness</code>, and <code class='inline'>ulimit -n</code> prevents the Linux OOM Killer from murdering your LLM mid-inference.",
+        anatomy: [
+          {
+            cmd: "sysctl -w vm.swappiness=1 && sysctl -w net.core.somaxconn=65535",
+            flags: [
+              ["vm.swappiness=1", "Tells the Linux kernel: 'Never swap active model tensors to slow disk unless RAM is 99% exhausted.'"],
+              ["net.core.somaxconn=65535", "Expands the TCP accept queue so high-concurrency token streaming APIs don't drop incoming requests."]
+            ]
+          },
+          {
+            cmd: "ulimit -n 1048576",
+            flags: [
+              ["ulimit -n", "Raises the open file descriptor cap from 1024 to 1,048,576 so distributed vector DBs and model shards never hit 'Too many open files'."]
+            ]
+          }
+        ],
+        trap: "Running <code class='inline'>sysctl -w</code> changes kernel parameters in RAM only—it vanishes on reboot unless you persist it inside <code class='inline'>/etc/sysctl.d/99-ai-tuning.conf</code>!",
+        steps: [
+          "Inspect current swappiness with <code class='inline'>sysctl vm.swappiness</code> and file descriptor limits with <code class='inline'>ulimit -n</code>.",
+          "Tune kernel memory behavior: <code class='inline'>sysctl -w vm.swappiness=1</code>.",
+          "Raise open file limits to <code class='inline'>ulimit -n 1048576</code> and inspect CPU/GPU NUMA topology with <code class='inline'>numactl --hardware</code>."
+        ],
+        capstoneNote: "Adds kernel vm.swappiness & ulimit verification to sysmaster-audit.sh.",
+        hint: "Run: sysctl vm.swappiness && sysctl -w vm.swappiness=1 && ulimit -n 1048576 && numactl --hardware",
+        objectives: [
+          { id: "o10_1_1", text: "Set vm.swappiness=1 via sysctl -w", check: (s) => s.kernel.swappiness === 1 },
+          { id: "o10_1_2", text: "Raise open file limit (ulimit -n 1048576)", check: (s) => s.kernel.ulimit >= 1048576 },
+          { id: "o10_1_3", text: "Inspect NUMA memory nodes via numactl --hardware", check: (s) => s.history.some(c => c.includes("numactl")) }
+        ]
+      },
+      {
+        id: "l10_2",
+        title: "10.2 NVMe RAID-0 Scratch, tmpfs & Zero-Copy Model Loading",
+        cert: "Principal AI Systems Engineer",
+        pce: {
+          problem: "Stage hot tokenizer/KV caches in a bounded 32GB RAM disk and benchmark NVMe sequential read throughput.",
+          command: "mkdir -p /mnt/ram_cache && mount -t tmpfs -o size=32G tmpfs /mnt/ram_cache && fio --name=seqread --rw=read --bs=1M",
+          expected: "Mounted 32G tmpfs + READ: bw=13.8GiB/s"
+        },
+        analogy: "A 405B parameter checkpoint takes 15 minutes to load from network storage—wasting $40/hour of idle H100 GPU time. AI engineers stripe local NVMe SSDs into <code class='inline'>/mnt/nvme_models</code> and use RAM-backed <code class='inline'>tmpfs</code> caches so weights stream into VRAM at 14 GB/s via <code class='inline'>mmap</code>.",
+        anatomy: [
+          {
+            cmd: "mount -t tmpfs -o size=32G tmpfs /mnt/ram_cache",
+            flags: [
+              ["-t tmpfs", "Mounts a pure RAM-backed filesystem (zero disk latency for tokenizer/KV cache staging)."],
+              ["-o size=32G", "Caps RAM usage at 32GB so tmpfs cannot trigger an Out-Of-Memory panic."]
+            ]
+          },
+          {
+            cmd: "fio --name=seqread --rw=read --bs=1M --size=1G --filename=/mnt/nvme_models/test",
+            flags: [
+              ["fio", "Flexible I/O Tester: industry standard tool for benchmarking NVMe sequential throughput before loading multi-hundred-GB safetensors."]
+            ]
+          }
+        ],
+        trap: "Data inside <code class='inline'>tmpfs</code> lives purely in volatile RAM—never store unbacked training checkpoints in <code class='inline'>/mnt/ram_cache</code> without syncing them to persistent NVMe or S3!",
+        steps: [
+          "Create <code class='inline'>mkdir -p /mnt/ram_cache</code> and mount a 32GB RAM disk: <code class='inline'>mount -t tmpfs -o size=32G tmpfs /mnt/ram_cache</code>.",
+          "Benchmark local NVMe sequential read throughput with <code class='inline'>fio --name=seqread --rw=read --bs=1M</code>.",
+          "Verify the new tmpfs mount with <code class='inline'>df -hT</code>."
+        ],
+        capstoneNote: "Validates high-speed NVMe & tmpfs model staging mounts.",
+        hint: "Run: mkdir -p /mnt/ram_cache && mount -t tmpfs -o size=32G tmpfs /mnt/ram_cache && fio --name=seqread --rw=read --bs=1M && df -hT",
+        objectives: [
+          { id: "o10_2_1", text: "Mount 32G tmpfs RAM disk at /mnt/ram_cache", check: (s) => s.mounts.some(m => m.point === "/mnt/ram_cache" && m.fstype === "tmpfs") },
+          { id: "o10_2_2", text: "Benchmark storage throughput using fio", check: (s) => s.history.some(c => c.startsWith("fio")) }
+        ]
+      }
+    ]
+  },
+  {
+    id: "m11",
+    tier: "ai",
+    tierLabel: "AI Eng",
+    title: "11. AI Infra: Production Inference, eBPF & Air-Gapped Security",
+    lessons: [
+      {
+        id: "l11_1",
+        title: "11.1 Hardened Local LLM Daemons (Ollama / vLLM + systemd Cgroups)",
+        cert: "AI Security & Platform Architect",
+        pce: {
+          problem: "Verify cgroup v2 memory caps, localhost socket binding, and SHA-256 weight integrity for a local LLM runtime.",
+          command: "systemctl show ollama -p MemoryMax,ProtectSystem && sha256sum /mnt/nvme_models/model.safetensors && ss -tulpn",
+          expected: "MemoryMax=48G, ProtectSystem=strict, 127.0.0.1:11434"
+        },
+        analogy: "Running a local LLM daemon without resource guardrails allows a runaway context window to consume 100% of host RAM and freeze SSH. Wrapping Ollama/vLLM in a hardened <code class='inline'>systemd</code> unit with <code class='inline'>MemoryMax=</code>, <code class='inline'>ProtectSystem=strict</code>, and localhost-only binding (<code class='inline'>127.0.0.1:11434</code>) makes your AI node bulletproof.",
+        anatomy: [
+          {
+            cmd: "systemctl show ollama -p MemoryMax,ProtectSystem",
+            flags: [
+              ["MemoryMax", "Kernel cgroup v2 hard ceiling—prevents an AI server from starving critical OS daemons."],
+              ["ProtectSystem=strict", "Mounts /usr, /boot, and /etc read-only for the AI service so even a prompt-injection RCE cannot tamper with system binaries."]
+            ]
+          },
+          {
+            cmd: "sha256sum /mnt/nvme_models/llama3-70b.safetensors",
+            flags: [
+              ["sha256sum", "Cryptographic integrity verification—ensures downloaded or air-gapped USB model weights haven't been tampered with or corrupted in transit."]
+            ]
+          }
+        ],
+        trap: "Never bind Ollama or vLLM to <code class='inline'>0.0.0.0</code> without a reverse-proxy TLS + API key gateway—unauthenticated inference endpoints exposed on <code class='inline'>0.0.0.0</code> are hijacked within minutes by crypto/LLM scrapers!",
+        steps: [
+          "Inspect the hardened <code class='inline'>ollama</code> service status and cgroup limits with <code class='inline'>systemctl status ollama</code> and <code class='inline'>systemctl show ollama -p MemoryMax</code>.",
+          "Verify model weight integrity using <code class='inline'>sha256sum /mnt/nvme_models/model.safetensors</code>.",
+          "Confirm Ollama is bound strictly to localhost (<code class='inline'>127.0.0.1:11434</code>) using <code class='inline'>ss -tulpn</code>."
+        ],
+        capstoneNote: "Adds LLM port exposure & model SHA-256 integrity checks to sysmaster-audit.sh.",
+        hint: "Run: systemctl status ollama && systemctl show ollama -p MemoryMax && sha256sum /mnt/nvme_models/model.safetensors && ss -tulpn",
+        objectives: [
+          { id: "o11_1_1", text: "Inspect ollama service & cgroup MemoryMax limit", check: (s) => s.history.some(c => c.includes("ollama")) },
+          { id: "o11_1_2", text: "Verify cryptographic SHA-256 hash of model weights", check: (s) => s.history.some(c => c.includes("sha256sum")) }
+        ]
+      },
+      {
+        id: "l11_2",
+        title: "11.2 eBPF Kernel Observability & Final Capstone Execution",
+        cert: "Principal AI Infrastructure Architect",
+        pce: {
+          problem: "Profile live kernel file-open syscalls with near-zero overhead via eBPF and execute the full cluster health audit.",
+          command: "bpftrace -e 'tracepoint:syscalls:sys_enter_openat { @[comm] = count(); }' && export PATH=$PATH:/opt/sysmaster/bin && build-capstone && sysmaster-audit",
+          expected: "Per-process syscall counts + Full 6-section Health Report"
+        },
+        analogy: "<strong>eBPF (Extended Berkeley Packet Filter)</strong> lets you run sandboxed micro-programs inside the Linux kernel itself—observing every file open, TCP retransmit, and GPU page fault at near-zero overhead without recompiling the kernel or slowing down AI inference.",
+        anatomy: [
+          {
+            cmd: "bpftrace -e 'tracepoint:syscalls:sys_enter_openat { @[comm] = count(); }'",
+            flags: [
+              ["bpftrace", "High-level eBPF tracing language for real-time kernel/application telemetry."],
+              ["@[comm] = count()", "Aggregates syscall counts per process name inside kernel space."]
+            ]
+          }
+        ],
+        trap: "eBPF requires <code class='inline'>CAP_BPF</code> / <code class='inline'>CAP_PERFMON</code> capabilities—never grant full <code class='inline'>--privileged</code> mode to untrusted containers just to run monitoring agents.",
+        steps: [
+          "Run an eBPF kernel syscall profiler with <code class='inline'>bpftrace -e 'tracepoint:syscalls:sys_enter_openat { @[comm] = count(); }'</code>.",
+          "Ensure <code class='inline'>/opt/sysmaster/bin</code> is in your <code class='inline'>$PATH</code> (<code class='inline'>export PATH=$PATH:/opt/sysmaster/bin</code>).",
+          "Compile and run your complete Zero-to-AI-Engineer Capstone Audit Suite: <code class='inline'>build-capstone && sysmaster-audit</code>."
+        ],
+        capstoneNote: "Completes all 12 Modules (24 Labs) and unlocks your full Engineering Portfolio!",
+        hint: "Run: bpftrace -e 'tracepoint:syscalls:sys_enter_openat { @[comm] = count(); }' && export PATH=$PATH:/opt/sysmaster/bin && build-capstone && sysmaster-audit",
+        objectives: [
+          { id: "o11_2_1", text: "Run eBPF kernel syscall trace with bpftrace", check: (s) => s.history.some(c => c.startsWith("bpftrace")) },
+          { id: "o11_2_2", text: "Compile and execute full sysmaster-audit report", check: (s) => s.history.some(c => c.trim() === "sysmaster-audit") }
+        ]
+      }
+    ]
+  }
+];
+
+const INCIDENTS = [
+  {
+    id: "inc1",
+    title: "Incident 01: Nginx Production Outage (Port 80 Collision)",
+    desc: "Production web traffic is down. Nginx fails to bind port 80 because a rogue Python test server hijacked the socket.",
+    goal: "Find the process holding port 80 (lsof -i :80 or ss -tulpn), kill PID 6199, and run 'systemctl start nginx'.",
+    setup: (s) => {
+      s.services.nginx.active = false;
+      s.processes.push({ pid: 6199, user: "www-data", cpu: "1.4", mem: "0.8", port: 80, cmd: "python3 -m http.server 80" });
+    },
+    isSolved: (s) => !s.processes.some(p => p.pid === 6199) && s.services.nginx.active
+  },
+  {
+    id: "inc2",
+    title: "Incident 02: 'No Space Left' With 40% Disk Free",
+    desc: "Applications cannot create temp files even though 'df -h' shows 18GB free. Check 'df -i' for inode exhaustion!",
+    goal: "Inspect 'df -i', locate tiny spam files in /var/spool/mail, remove them with 'rm -f /var/spool/mail/spam_*', and verify 'df -i'.",
+    setup: (s) => {
+      s.inodesFull = true;
+      s.fs["/var/spool/mail/spam_001.tmp"] = { type: "file", content: "x", mode: "644", owner: "root:root" };
+    },
+    isSolved: (s) => !s.inodesFull
+  },
+  {
+    id: "inc3",
+    title: "Incident 03: Corrupted /etc/fstab Emergency",
+    desc: "A junior admin typed a bad UUID and omitted 'nofail' in /etc/fstab, preventing storage mount.",
+    goal: "Run 'blkid' to get the real /dev/sdb1 UUID, fix /etc/fstab with 'vim /etc/fstab', and run 'mount -a'.",
+    setup: (s) => {
+      s.mounts = s.mounts.filter(m => m.point !== "/mnt/storage");
+      s.fs["/etc/fstab"].content = "UUID=1111-2222-3333 / ext4 errors=remount-ro 0 1\nUUID=DEAD-BEEF-0000 /mnt/storage ext4 defaults 0 2";
+    },
+    isSolved: (s) => s.mounts.some(m => m.point === "/mnt/storage") && (s.fs["/etc/fstab"].content || "").includes("9f8e7d6c-5b4a-3210-fedc-ba9876543210")
+  },
+  {
+    id: "inc4",
+    title: "Incident 04: Rogue SUID Privilege Escalation",
+    desc: "Security monitoring flagged an unauthorized SUID root binary hidden on the system.",
+    goal: "Find all SUID binaries ('find / -perm -4000 -type f 2>/dev/null') and strip the SUID bit with 'chmod u-s /usr/local/bin/backup-helper'.",
+    setup: (s) => {
+      s.fs["/usr/local/bin/backup-helper"].suid = true;
+    },
+    isSolved: (s) => s.fs["/usr/local/bin/backup-helper"].suid === false
+  },
+  {
+    id: "inc5",
+    title: "Incident 05: AI Cluster CUDA OOM & Zombie VRAM Leak",
+    desc: "vLLM inference failed to start with 'CUDA out of memory' because an orphaned fine-tuning script (PID 8840) is holding 78GB of H100 VRAM.",
+    goal: "Run 'nvidia-smi' to spot PID 8840 holding VRAM, terminate it with 'kill -15 8840', and enable persistence mode ('nvidia-smi -pm 1').",
+    setup: (s) => {
+      s.gpu.persistenceMode = false;
+      s.gpu.zombiePid = 8840;
+      s.processes.push({ pid: 8840, user: "mlops", cpu: "98.0", mem: "14.2", port: null, cmd: "python3 train_lora_orphan.py" });
+    },
+    isSolved: (s) => !s.processes.some(p => p.pid === 8840) && s.gpu.persistenceMode === true
+  },
+  {
+    id: "inc6",
+    title: "Incident 06: Exposed Unauthenticated Ollama Endpoint (0.0.0.0)",
+    desc: "Security audit detected Ollama bound to public interface 0.0.0.0:11434 instead of 127.0.0.1:11434.",
+    goal: "Check 'ss -tulpn', update /etc/systemd/system/ollama.service via 'sed -i s/0.0.0.0/127.0.0.1/g /etc/systemd/system/ollama.service', and run 'systemctl restart ollama'.",
+    setup: (s) => {
+      s.ollamaHost = "0.0.0.0";
+      s.fs["/etc/systemd/system/ollama.service"].content = "[Service]\nEnvironment=\"OLLAMA_HOST=0.0.0.0:11434\"\nExecStart=/usr/local/bin/ollama serve";
+    },
+    isSolved: (s) => s.ollamaHost === "127.0.0.1"
+  }
+];
+
+// ============================================================================
+// 2. STATEFUL VIRTUAL FILESYSTEM, SANDBOX ENGINE & HARDENED LOCALSTORAGE
+// ============================================================================
+const STORAGE_KEY = "linux_ai_mastery_suite_v4_progress";
+
+function createInitialState() {
+  return {
+    cwd: "/home/sysadmin",
+    env: {
+      USER: "sysadmin",
+      HOME: "/home/sysadmin",
+      PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    inodesFull: false,
+    ollamaHost: "127.0.0.1",
+    gpu: {
+      model: "NVIDIA H100 80GB HBM3",
+      persistenceMode: false,
+      zombiePid: null
+    },
+    kernel: {
+      swappiness: 60,
+      ulimit: 1024
+    },
+    containers: [
+      { id: "9c4e1a2b8f10", name: "redis-vector-cache", image: "redis:7.4-alpine", shm: "64m", gpus: "none", status: "Up 4 hours" }
+    ],
+    lvm: { vg: "vg_data", vgFree: 40, lv: "lv_apps", lvSize: 20 },
+    firewall: { enabled: false, rules: [] },
+    mounts: [
+      { dev: "/dev/sda2", point: "/", fstype: "ext4", uuid: "1111-2222-3333-4444" },
+      { dev: "/dev/sda1", point: "/boot/efi", fstype: "vfat", uuid: "ABCD-1234" },
+      { dev: "/dev/nvme0n1", point: "/mnt/nvme_models", fstype: "xfs", uuid: "NVME-9988-7766" }
+    ],
+    services: {
+      nginx: { active: false, enabled: false, desc: "High-Performance HTTP & Reverse Proxy" },
+      sshd: { active: true, enabled: true, desc: "OpenSSH Secure Shell Daemon" },
+      ollama: { active: true, enabled: true, desc: "Hardened Local LLM Inference Runtime" },
+      "sysmaster-audit": { active: false, enabled: false, desc: "SysMaster Health, Security & GPU Audit" }
+    },
+    processes: [
+      { pid: 1, user: "root", cpu: "0.1", mem: "0.4", port: null, cmd: "/sbin/init (systemd 262)" },
+      { pid: 812, user: "root", cpu: "0.0", mem: "0.3", port: 22, cmd: "sshd: /usr/sbin/sshd -D" },
+      { pid: 4412, user: "nobody", cpu: "4.2", mem: "1.9", port: 8080, cmd: "/usr/local/bin/legacy-listener --port 8080" },
+      { pid: 5102, user: "app", cpu: "0.8", mem: "1.1", port: null, cmd: "/opt/app/worker-daemon" }
+    ],
+    fs: {
+      "/": { type: "dir", mode: "755", owner: "root:root" },
+      "/home": { type: "dir", mode: "755", owner: "root:root" },
+      "/home/sysadmin": { type: "dir", mode: "750", owner: "sysadmin:sysadmin" },
+      "/home/sysadmin/.bashrc": { type: "file", mode: "644", owner: "sysadmin:sysadmin", content: "# ~/.bashrc\nexport EDITOR=vim\nalias ll='ls -la'" },
+      "/opt": { type: "dir", mode: "755", owner: "root:root" },
+      "/mnt": { type: "dir", mode: "755", owner: "root:root" },
+      "/mnt/nvme_models": { type: "dir", mode: "755", owner: "root:root" },
+      "/mnt/nvme_models/model.safetensors": { type: "file", mode: "644", owner: "root:root", content: "SAFETENSORS_HEADER_V1_VERIFIED_WEIGHTS" },
+      "/tmp": { type: "dir", mode: "1777", owner: "root:root" },
+      "/etc": { type: "dir", mode: "755", owner: "root:root" },
+      "/etc/app": { type: "dir", mode: "755", owner: "root:root" },
+      "/etc/app/config.conf": { type: "file", mode: "644", owner: "root:root", content: "APP_ENV=production\nPORT=8080\nLOG_LEVEL=info" },
+      "/etc/passwd": { type: "file", mode: "644", owner: "root:root", content: "root:x:0:0:root:/root:/bin/bash\nsysadmin:x:1000:1000:SysAdmin:/home/sysadmin:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin" },
+      "/etc/fstab": { type: "file", mode: "644", owner: "root:root", content: "# <file system> <mount point> <type> <options> <dump> <pass>\nUUID=1111-2222-3333-4444 / ext4 errors=remount-ro 0 1\n# Available block device: /dev/sdb1 UUID=9f8e7d6c-5b4a-3210-fedc-ba9876543210" },
+      "/etc/nginx": { type: "dir", mode: "755", owner: "root:root" },
+      "/etc/nginx/nginx.conf": { type: "file", mode: "644", owner: "root:root", content: "worker_processes auto;\nhttp {\n  server {\n    listen_port 80;\n    server_name ai-gpu-node01;\n  }\n}" },
+      "/etc/ssh": { type: "dir", mode: "755", owner: "root:root" },
+      "/etc/ssh/sshd_config": { type: "file", mode: "600", owner: "root:root", content: "Port 22\nProtocol 2\nPermitRootLogin yes\nPasswordAuthentication no\nPubkeyAuthentication yes" },
+      "/etc/systemd": { type: "dir", mode: "755", owner: "root:root" },
+      "/etc/systemd/system": { type: "dir", mode: "755", owner: "root:root" },
+      "/etc/systemd/system/sysmaster-audit.service": { type: "file", mode: "644", owner: "root:root", content: "[Unit]\nDescription=SysMaster Health, Security & GPU Audit\nAfter=network.target\n\n[Service]\nType=oneshot\nExecStart=/opt/sysmaster/bin/sysmaster-audit\n\n[Install]\nWantedBy=multi-user.target" },
+      "/etc/systemd/system/ollama.service": { type: "file", mode: "644", owner: "root:root", content: "[Unit]\nDescription=Ollama Local LLM Runtime\n\n[Service]\nEnvironment=\"OLLAMA_HOST=127.0.0.1:11434\"\nMemoryMax=48G\nProtectSystem=strict\nExecStart=/usr/local/bin/ollama serve" },
+      "/etc/cron.d": { type: "dir", mode: "755", owner: "root:root" },
+      "/etc/cron.d/sysmaster": { type: "file", mode: "644", owner: "root:root", content: "0 * * * * root /opt/sysmaster/bin/sysmaster-audit" },
+      "/var": { type: "dir", mode: "755", owner: "root:root" },
+      "/var/log": { type: "dir", mode: "755", owner: "root:root" },
+      "/var/log/nginx": { type: "dir", mode: "750", owner: "www-data:adm", acl: [] },
+      "/var/log/nginx/access.log": { type: "file", mode: "640", owner: "www-data:adm", content: "10.0.0.12 - - [05/Dec/2026:22:10:01] GET /health 200\n192.168.1.44 - - [05/Dec/2026:22:11:15] POST /v1/chat/completions 200" },
+      "/var/log/auth.log": { type: "file", mode: "640", owner: "root:adm", content: "Dec 5 22:01:10 ai-gpu-node01 sshd[812]: Failed password for invalid user admin from 203.0.113.55 port 51234 ssh2\nDec 5 22:01:12 ai-gpu-node01 sshd[812]: Failed password for invalid user root from 203.0.113.55 port 51235 ssh2\nDec 5 22:02:04 ai-gpu-node01 sshd[812]: Failed password for invalid user test from 198.51.100.77 port 44120 ssh2\nDec 5 22:05:19 ai-gpu-node01 sshd[812]: Accepted publickey for sysadmin from 10.0.0.5 port 60122 ssh2" },
+      "/var/spool": { type: "dir", mode: "755", owner: "root:root" },
+      "/var/spool/mail": { type: "dir", mode: "755", owner: "root:root" },
+      "/usr/local/bin": { type: "dir", mode: "755", owner: "root:root" },
+      "/usr/local/bin/backup-helper": { type: "file", mode: "4755", owner: "root:root", suid: true, content: "#!/bin/bash\necho Backup helper" }
+    },
+    history: [],
+    completedObjectives: {}
+  };
+}
+
+function buildPersistPayload() {
+  return {
+    version: 4,
+    savedAt: new Date().toISOString(),
+    currentLessonId: currentLessonId,
+    completedObjectives: state.completedObjectives,
+    vmState: {
+      cwd: state.cwd,
+      env: state.env,
+      inodesFull: state.inodesFull,
+      ollamaHost: state.ollamaHost,
+      gpu: state.gpu,
+      kernel: state.kernel,
+      containers: state.containers,
+      lvm: state.lvm,
+      firewall: state.firewall,
+      mounts: state.mounts,
+      services: state.services,
+      processes: state.processes,
+      fs: state.fs,
+      history: state.history.slice(-150)
+    }
+  };
+}
+
+function saveProgressToStorage() {
+  const badge = document.getElementById("save-status-badge");
+  try {
+    const serialized = JSON.stringify(buildPersistPayload());
+    localStorage.setItem(STORAGE_KEY, serialized);
+    if (badge) {
+      badge.textContent = "● Saved";
+      badge.style.color = "var(--accent)";
+    }
+  } catch (err) {
+    // Fallback for Safari/Android private browsing or QuotaExceededError:
+    // Save compact progress without VFS snapshot so user progress still survives
+    try {
+      const minimal = JSON.stringify({
+        version: 4,
+        savedAt: new Date().toISOString(),
+        currentLessonId: currentLessonId,
+        completedObjectives: state.completedObjectives
+      });
+      localStorage.setItem(STORAGE_KEY, minimal);
+      if (badge) {
+        badge.textContent = "● Compact Save";
+        badge.style.color = "var(--blue)";
+      }
+    } catch (innerErr) {
+      if (badge) {
+        badge.textContent = "● Session Only";
+        badge.style.color = "var(--amber)";
+      }
+    }
+  }
+}
+
+function loadProgressFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("linux_ai_mastery_suite_v3_progress");
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return false;
+
+    const fresh = createInitialState();
+    if (parsed.completedObjectives && typeof parsed.completedObjectives === "object") {
+      fresh.completedObjectives = parsed.completedObjectives;
+    }
+    if (parsed.vmState && typeof parsed.vmState === "object") {
+      const vm = parsed.vmState;
+      if (vm.cwd) fresh.cwd = vm.cwd;
+      if (vm.env) fresh.env = { ...fresh.env, ...vm.env };
+      if (typeof vm.inodesFull === "boolean") fresh.inodesFull = vm.inodesFull;
+      if (vm.ollamaHost) fresh.ollamaHost = vm.ollamaHost;
+      if (vm.gpu) fresh.gpu = { ...fresh.gpu, ...vm.gpu };
+      if (vm.kernel) fresh.kernel = { ...fresh.kernel, ...vm.kernel };
+      if (Array.isArray(vm.containers)) fresh.containers = vm.containers;
+      if (vm.lvm) fresh.lvm = { ...fresh.lvm, ...vm.lvm };
+      if (vm.firewall) fresh.firewall = { ...fresh.firewall, ...vm.firewall };
+      if (Array.isArray(vm.mounts)) fresh.mounts = vm.mounts;
+      if (vm.services) fresh.services = { ...fresh.services, ...vm.services };
+      if (Array.isArray(vm.processes)) fresh.processes = vm.processes;
+      if (vm.fs && typeof vm.fs === "object") fresh.fs = { ...fresh.fs, ...vm.fs };
+      if (Array.isArray(vm.history)) fresh.history = vm.history;
+    }
+    state = fresh;
+    if (parsed.currentLessonId && MODULES.some(m => m.lessons.some(l => l.id === parsed.currentLessonId))) {
+      currentLessonId = parsed.currentLessonId;
+    }
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function exportJsonBackup() {
+  return JSON.stringify(buildPersistPayload(), null, 2);
+}
+
+let state = createInitialState();
+let currentLessonId = "l0_1";
+let currentTierFilter = "all";
+let activeIncident = null;
+let vimTargetPath = null;
+let historyCursor = -1;
+
+const restoredFromStorage = loadProgressFromStorage();
+historyCursor = state.history.length;
+
+// ============================================================================
+// 3. MOBILE NAVIGATION & VIEWPORT CONTROLS
+// ============================================================================
+function setMobileView(view) {
+  document.body.setAttribute("data-mobile-view", view);
+  document.getElementById("tab-lesson").classList.toggle("active", view === "lesson");
+  document.getElementById("tab-lab").classList.toggle("active", view === "lab");
+  if (view === "lab") {
+    const input = document.getElementById("cmd-input");
+    if (input) input.focus();
+  }
+}
+
+function toggleDrawer() {
+  const aside = document.getElementById("sidebar-nav");
+  const backdrop = document.getElementById("drawer-backdrop");
+  const isOpen = aside.classList.toggle("drawer-open");
+  backdrop.classList.toggle("open", isOpen);
+}
+
+function closeDrawer() {
+  document.getElementById("sidebar-nav").classList.remove("drawer-open");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+}
+
+function insertToken(tok) {
+  const input = document.getElementById("cmd-input");
+  input.value = input.value ? (input.value.endsWith(" ") || tok.startsWith(" ") ? input.value + tok : input.value + " " + tok) : tok;
+  input.focus();
+}
+
+function historyStep(dir) {
+  const input = document.getElementById("cmd-input");
+  if (dir < 0 && historyCursor > 0) {
+    historyCursor--;
+    input.value = state.history[historyCursor];
+  } else if (dir > 0) {
+    if (historyCursor < state.history.length - 1) {
+      historyCursor++;
+      input.value = state.history[historyCursor];
+    } else {
+      historyCursor = state.history.length;
+      input.value = "";
+    }
+  }
+  input.focus();
+}
+
+function submitInputBtn() {
+  const input = document.getElementById("cmd-input");
+  const val = input.value;
+  input.value = "";
+  runCommandLine(val);
+}
+
+// ============================================================================
+// 4. PATH RESOLUTION & VFS HELPERS
+// ============================================================================
+function resolvePath(inputPath) {
+  if (!inputPath || inputPath === "~") return state.env.HOME;
+  let raw = inputPath.startsWith("~") ? state.env.HOME + inputPath.slice(1) : inputPath;
+  if (!raw.startsWith("/")) raw = state.cwd + "/" + raw;
+  const parts = raw.split("/").filter(Boolean);
+  const stack = [];
+  for (const p of parts) {
+    if (p === ".") continue;
+    if (p === "..") stack.pop();
+    else stack.push(p);
+  }
+  return "/" + stack.join("/");
+}
+
+function followSymlink(path) {
+  let curr = path;
+  let depth = 0;
+  while (state.fs[curr] && state.fs[curr].type === "symlink" && depth < 10) {
+    curr = resolvePath(state.fs[curr].target);
+    depth++;
+  }
+  return curr;
+}
+
+// ============================================================================
+// 5. MULTI-STAGE PIPE, REDIRECTION & COMMAND EXECUTION ENGINE
+// ============================================================================
+function runCommandLine(rawInput) {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return;
+
+  printLine(`<span class="t-prompt">sysadmin@ai-gpu-node01:${state.cwd === state.env.HOME ? "~" : state.cwd}$</span> <span class="t-cmd">${escapeHtml(trimmed)}</span>`);
+  state.history.push(trimmed);
+  historyCursor = state.history.length;
+
+  if (trimmed.includes("&&")) {
+    const chain = trimmed.split("&&").map(s => s.trim()).filter(Boolean);
+    for (const part of chain) {
+      const res = executePipeline(part);
+      if (res.stderr) printLine(`<span class="t-err">${escapeHtml(res.stderr)}</span>`);
+      if (res.stdout) printLine(escapeHtml(res.stdout));
+      if (res.code !== 0) break;
+    }
+    evaluateProgress();
+    return;
+  }
+
+  const res = executePipeline(trimmed);
+  if (res.stderr) printLine(`<span class="t-err">${escapeHtml(res.stderr)}</span>`);
+  if (res.stdout) printLine(escapeHtml(res.stdout));
+  evaluateProgress();
+}
+
+function executePipeline(cmdLine) {
+  let line = cmdLine;
+  let suppressStderr = false;
+  let redirectOutFile = null;
+  let appendMode = false;
+
+  if (line.includes("2>/dev/null")) {
+    suppressStderr = true;
+    line = line.replace("2>/dev/null", "").trim();
+  }
+
+  const redirMatch = line.match(/^(.*?)\s*(>>|>)\s*([^\s]+)$/);
+  if (redirMatch) {
+    line = redirMatch[1].trim();
+    appendMode = redirMatch[2] === ">>";
+    redirectOutFile = resolvePath(redirMatch[3]);
+  }
+
+  const stages = splitPipes(line);
+  let stdin = "";
+  let combinedStderr = "";
+  let lastCode = 0;
+
+  for (const stage of stages) {
+    const out = executeSingleCommand(stage.trim(), stdin);
+    stdin = out.stdout || "";
+    if (out.stderr && !suppressStderr) {
+      combinedStderr += (combinedStderr ? "\n" : "") + out.stderr;
+    }
+    lastCode = out.code || 0;
+  }
+
+  if (redirectOutFile) {
+    if (state.inodesFull) {
+      return { stdout: "", stderr: `bash: ${redirectOutFile}: No space left on device (100% inodes used)`, code: 1 };
+    }
+    const existing = state.fs[redirectOutFile]?.content || "";
+    const nextContent = appendMode ? (existing ? existing + "\n" + stdin : stdin) : stdin;
+    state.fs[redirectOutFile] = { type: "file", mode: "644", owner: "sysadmin:sysadmin", content: nextContent };
+    return { stdout: "", stderr: combinedStderr, code: lastCode };
+  }
+
+  return { stdout: stdin, stderr: combinedStderr, code: lastCode };
+}
+
+function splitPipes(str) {
+  const parts = [];
+  let current = "";
+  let quote = null;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if ((ch === "'" || ch === '"') && !quote) quote = ch;
+    else if (ch === quote) quote = null;
+    if (ch === "|" && !quote) {
+      parts.push(current);
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  if (current) parts.push(current);
+  return parts;
+}
+
+function tokenize(str) {
+  const tokens = [];
+  let cur = "";
+  let quote = null;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if ((ch === "'" || ch === '"') && !quote) { quote = ch; continue; }
+    if (ch === quote) { quote = null; continue; }
+    if (/\s/.test(ch) && !quote) {
+      if (cur) { tokens.push(cur); cur = ""; }
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) tokens.push(cur);
+  return tokens;
+}
+
+function executeSingleCommand(stage, stdin) {
+  const tokens = tokenize(stage);
+  if (!tokens.length) return { stdout: "", stderr: "", code: 0 };
+  const cmd = tokens[0];
+  const args = tokens.slice(1);
+
+  if (cmd === "ifconfig") return { stdout: "", stderr: "Deprecation Warning: 'ifconfig' (net-tools) is obsolete. Use 'ip a' instead.", code: 1 };
+  if (cmd === "netstat") return { stdout: "", stderr: "Deprecation Warning: 'netstat' is obsolete. Use 'ss -tulpn' instead.", code: 1 };
+
+  switch (cmd) {
+    case "help":
+      return {
+        stdout: "Supported Sandbox Commands:\n  Beginner:    whoami, pwd, cd, ls, mkdir, touch, rm, cat, echo, grep, vim, ln, readlink\n  Streams:     awk, cut, sed, sort, uniq, tee, export\n  Users/Perms: useradd, chmod, chown, sudo, setfacl, getfacl\n  Storage/LVM: lsblk, blkid, df, mount, lvs, vgs, lvextend, fio\n  System/Proc: systemctl, journalctl, free, lsof, kill, strace, dmesg\n  Net/Rescue:  ip, ss, ufw, sshd, chroot, grub-install, find, aa-status, getenforce, podman\n  AI Infra:    nvidia-smi, nvidia-ctk, docker, sysctl, ulimit, numactl, sha256sum, bpftrace\n  Capstone:    build-capstone, sysmaster-audit",
+        stderr: "", code: 0
+      };
+
+    case "whoami":
+      return { stdout: state.env.USER, stderr: "", code: 0 };
+
+    case "pwd":
+      return { stdout: state.cwd, stderr: "", code: 0 };
+
+    case "cd": {
+      const target = resolvePath(args[0] || "~");
+      if (!state.fs[target] || state.fs[target].type !== "dir") {
+        return { stdout: "", stderr: `bash: cd: ${args[0]}: No such file or directory`, code: 1 };
+      }
+      state.cwd = target;
+      updatePrompt();
+      return { stdout: "", stderr: "", code: 0 };
+    }
+
+    case "ls": {
+      const showLong = args.some(a => a.startsWith("-") && a.includes("l"));
+      const showAll = args.some(a => a.startsWith("-") && a.includes("a"));
+      const pathArg = args.find(a => !a.startsWith("-"));
+      if (pathArg && pathArg.includes("*")) {
+        const prefix = resolvePath(pathArg.replace("*", ""));
+        const matches = Object.keys(state.fs).filter(k => k.startsWith(prefix));
+        return { stdout: matches.join("\n"), stderr: "", code: 0 };
+      }
+      const dir = resolvePath(pathArg || state.cwd);
+      const node = state.fs[dir];
+      if (!node) return { stdout: "", stderr: `ls: cannot access '${pathArg}': No such file or directory`, code: 2 };
+      if (node.type !== "dir") return { stdout: dir, stderr: "", code: 0 };
+      let children = Object.keys(state.fs).filter(k => k !== dir && k.startsWith(dir === "/" ? "/" : dir + "/") && !k.slice(dir === "/" ? 1 : dir.length + 1).includes("/"));
+      if (!showAll) {
+        children = children.filter(c => !c.split("/").pop().startsWith("."));
+      }
+      if (!showLong) return { stdout: children.map(c => c.split("/").pop()).join("  "), stderr: "", code: 0 };
+      const lines = children.map(c => {
+        const item = state.fs[c];
+        const name = c.split("/").pop() + (item.type === "symlink" ? ` -> ${item.target}` : "");
+        const prefix = item.type === "dir" ? "d" : item.type === "symlink" ? "l" : "-";
+        return `${prefix}rwxr-xr-x (${item.mode}) ${item.owner.padEnd(16)} ${name}`;
+      });
+      return { stdout: lines.join("\n"), stderr: "", code: 0 };
+    }
+
+    case "mkdir": {
+      const pFlag = args.includes("-p");
+      const dirs = args.filter(a => !a.startsWith("-"));
+      for (const d of dirs) {
+        const full = resolvePath(d);
+        if (pFlag) {
+          const parts = full.split("/").filter(Boolean);
+          let build = "";
+          for (const part of parts) {
+            build += "/" + part;
+            if (!state.fs[build]) state.fs[build] = { type: "dir", mode: "755", owner: "root:root" };
+          }
+        } else {
+          state.fs[full] = { type: "dir", mode: "755", owner: "root:root" };
+        }
+      }
+      return { stdout: "", stderr: "", code: 0 };
+    }
+
+    case "touch": {
+      const files = args.filter(a => !a.startsWith("-"));
+      for (const f of files) {
+        const full = resolvePath(f);
+        if (!state.fs[full]) {
+          state.fs[full] = { type: "file", mode: "644", owner: "sysadmin:sysadmin", content: "" };
+        }
+      }
+      return { stdout: "", stderr: "", code: 0 };
+    }
+
+    case "rm": {
+      const targets = args.filter(a => !a.startsWith("-"));
+      for (const t of targets) {
+        if (t.includes("*")) {
+          const prefix = resolvePath(t.replace("*", ""));
+          Object.keys(state.fs).forEach(k => { if (k.startsWith(prefix)) delete state.fs[k]; });
+          if (prefix.includes("/var/spool/mail")) state.inodesFull = false;
+        } else {
+          const full = resolvePath(t);
+          delete state.fs[full];
+        }
+      }
+      return { stdout: "", stderr: "", code: 0 };
+    }
+
+    case "ln": {
+      const isSym = args.includes("-s");
+      const paths = args.filter(a => !a.startsWith("-"));
+      if (paths.length < 2) return { stdout: "", stderr: "ln: missing file operand", code: 1 };
+      const target = paths[0];
+      const linkPath = resolvePath(paths[1]);
+      if (isSym) {
+        state.fs[linkPath] = { type: "symlink", target, mode: "777", owner: "root:root" };
+      } else {
+        const real = resolvePath(target);
+        if (!state.fs[real]) return { stdout: "", stderr: `ln: failed to access '${target}': No such file`, code: 1 };
+        state.fs[linkPath] = { ...state.fs[real] };
+      }
+      return { stdout: "", stderr: "", code: 0 };
+    }
+
+    case "readlink":
+    case "realpath": {
+      const p = resolvePath(args.find(a => !a.startsWith("-")));
+      if (!state.fs[p]) return { stdout: "", stderr: `${cmd}: ${p}: No such file or directory`, code: 1 };
+      return { stdout: followSymlink(p), stderr: "", code: 0 };
+    }
+
+    case "cat": {
+      if (!args.length) return { stdout: stdin, stderr: "", code: 0 };
+      const out = [];
+      for (const a of args) {
+        const p = followSymlink(resolvePath(a));
+        if (!state.fs[p] || state.fs[p].type === "dir") return { stdout: "", stderr: `cat: ${a}: No such file`, code: 1 };
+        out.push(state.fs[p].content || "");
+      }
+      return { stdout: out.join("\n"), stderr: "", code: 0 };
+    }
+
+    case "echo": {
+      const text = args.join(" ").replace(/\$PATH/g, state.env.PATH);
+      return { stdout: text, stderr: "", code: 0 };
+    }
+
+    case "export": {
+      const expr = args.join(" ");
+      if (expr.startsWith("PATH=")) {
+        const val = expr.slice(5).replace(/\$PATH/g, state.env.PATH);
+        state.env.PATH = val;
+        return { stdout: "", stderr: "", code: 0 };
+      }
+      return { stdout: "", stderr: "", code: 0 };
+    }
+
+    case "vim":
+    case "nano": {
+      const target = resolvePath(args[0] || "/tmp/scratch.txt");
+      openVim(target);
+      return { stdout: `Opened ${target} in interactive editor...`, stderr: "", code: 0 };
+    }
+
+    case "sed": {
+      const inPlace = args.includes("-i");
+      const expr = args.find(a => a.startsWith("s/"));
+      const fileArg = args.find(a => !a.startsWith("-") && a !== expr);
+      if (!expr) return { stdout: stdin, stderr: "sed: missing substitution expression", code: 1 };
+      const parts = expr.split("/");
+      const findStr = parts[1];
+      const replStr = parts[2];
+      const flags = parts[3] || "";
+      const re = new RegExp(findStr.replace(/\./g, "\\."), flags.includes("g") ? "g" : "");
+      if (fileArg) {
+        const p = resolvePath(fileArg);
+        if (!state.fs[p]) return { stdout: "", stderr: `sed: can't read ${fileArg}: No such file`, code: 2 };
+        const updated = (state.fs[p].content || "").replace(re, replStr);
+        if (inPlace) {
+          state.fs[p].content = updated;
+          return { stdout: "", stderr: "", code: 0 };
+        }
+        return { stdout: updated, stderr: "", code: 0 };
+      }
+      return { stdout: stdin.replace(re, replStr), stderr: "", code: 0 };
+    }
+
+    case "grep": {
+      const invert = args.includes("-v");
+      const ignoreCase = args.includes("-i");
+      const pat = args.find(a => !a.startsWith("-"));
+      const fileArg = args.filter(a => !a.startsWith("-"))[1];
+      let text = stdin;
+      if (fileArg) {
+        const p = resolvePath(fileArg);
+        if (!state.fs[p]) return { stdout: "", stderr: `grep: ${fileArg}: No such file`, code: 2 };
+        text = state.fs[p].content || "";
+      }
+      const lines = text.split("\n").filter(l => {
+        const hit = ignoreCase ? l.toLowerCase().includes((pat || "").toLowerCase()) : l.includes(pat || "");
+        return invert ? !hit : hit;
+      });
+      return { stdout: lines.join("\n"), stderr: "", code: 0 };
+    }
+
+    case "cut": {
+      const dFlag = args.find(a => a.startsWith("-d"));
+      const fFlag = args.find(a => a.startsWith("-f"));
+      const delim = dFlag ? dFlag.slice(2) : " ";
+      const col = fFlag ? parseInt(fFlag.slice(2), 10) - 1 : 0;
+      const fileArg = args.find(a => !a.startsWith("-"));
+      let text = stdin;
+      if (fileArg) {
+        const p = resolvePath(fileArg);
+        if (!state.fs[p]) return { stdout: "", stderr: `cut: ${fileArg}: No such file`, code: 1 };
+        text = state.fs[p].content || "";
+      }
+      const out = text.split("\n").filter(Boolean).map(l => (l.split(delim)[col] || "")).join("\n");
+      return { stdout: out, stderr: "", code: 0 };
+    }
+
+    case "awk": {
+      const prog = args[0] || "";
+      const fileArg = args[1];
+      let text = stdin;
+      if (fileArg) {
+        const p = resolvePath(fileArg);
+        if (!state.fs[p]) return { stdout: "", stderr: `awk: fatal: cannot open file '${fileArg}'`, code: 2 };
+        text = state.fs[p].content || "";
+      }
+      const colMatches = [...prog.matchAll(/\$(\d+)/g)].map(m => parseInt(m[1], 10));
+      const out = text.split("\n").filter(Boolean).map(line => {
+        const fields = line.trim().split(/\s+/);
+        if (!colMatches.length) return line;
+        return colMatches.map(idx => idx === 0 ? line : (fields[idx - 1] || "")).join(" ");
+      }).join("\n");
+      return { stdout: out, stderr: "", code: 0 };
+    }
+
+    case "sort":
+      return { stdout: stdin.split("\n").filter(Boolean).sort().join("\n"), stderr: "", code: 0 };
+
+    case "uniq": {
+      const countMode = args.includes("-c");
+      const lines = stdin.split("\n").filter(Boolean);
+      const counts = {};
+      lines.forEach(l => { counts[l] = (counts[l] || 0) + 1; });
+      const out = Object.entries(counts).map(([k, v]) => countMode ? `  ${v} ${k}` : k).join("\n");
+      return { stdout: out, stderr: "", code: 0 };
+    }
+
+    case "tee": {
+      const target = resolvePath(args[0] || "/tmp/tee.out");
+      state.fs[target] = { type: "file", mode: "644", owner: "sysadmin:sysadmin", content: stdin };
+      return { stdout: stdin, stderr: "", code: 0 };
+    }
+
+    case "useradd": {
+      const user = args.find(a => !a.startsWith("-"));
+      if (!user) return { stdout: "", stderr: "useradd: missing username", code: 1 };
+      state.fs["/etc/passwd"].content += `\n${user}:x:1001:1001::/home/${user}:/bin/bash`;
+      state.fs[`/home/${user}`] = { type: "dir", mode: "750", owner: `${user}:${user}` };
+      return { stdout: `Created local user '${user}' (UID 1001).`, stderr: "", code: 0 };
+    }
+
+    case "chmod": {
+      const mode = args[0];
+      const p = resolvePath(args[1]);
+      if (!state.fs[p]) return { stdout: "", stderr: `chmod: cannot access '${args[1]}': No such file`, code: 1 };
+      if (mode === "u-s") {
+        state.fs[p].suid = false;
+        state.fs[p].mode = "755";
+      } else {
+        state.fs[p].mode = mode;
+      }
+      if (mode === "777") {
+        return { stdout: `Mode changed to 777 (WARNING: World-writable permission is a severe security risk!)`, stderr: "", code: 0 };
+      }
+      return { stdout: "", stderr: "", code: 0 };
+    }
+
+    case "chown": {
+      const owner = args[0];
+      const p = resolvePath(args[1]);
+      if (!state.fs[p]) return { stdout: "", stderr: `chown: cannot access '${args[1]}': No such file`, code: 1 };
+      state.fs[p].owner = owner;
+      return { stdout: "", stderr: "", code: 0 };
+    }
+
+    case "sudo": {
+      if (args[0] === "-l") {
+        return {
+          stdout: "User sysadmin may run the following commands on ai-gpu-node01:\n    (ALL : ALL) NOPASSWD: /usr/bin/systemctl, /usr/bin/journalctl, /usr/bin/nvidia-smi, /opt/sysmaster/bin/sysmaster-audit",
+          stderr: "", code: 0
+        };
+      }
+      return executeSingleCommand(args.join(" "), stdin);
+    }
+
+    case "setfacl": {
+      const rule = args[1] || "";
+      const p = resolvePath(args[2]);
+      if (!state.fs[p]) return { stdout: "", stderr: `setfacl: ${args[2]}: No such file`, code: 1 };
+      state.fs[p].acl = state.fs[p].acl || [];
+      if (rule.includes("deploy")) state.fs[p].acl.push("user:deploy:r-x");
+      return { stdout: "", stderr: "", code: 0 };
+    }
+
+    case "getfacl": {
+      const p = resolvePath(args[0]);
+      if (!state.fs[p]) return { stdout: "", stderr: `getfacl: ${args[0]}: No such file`, code: 1 };
+      const extra = (state.fs[p].acl || []).join("\n");
+      return { stdout: `# file: ${p}\n# owner: ${state.fs[p].owner}\nuser::rwx\n${extra ? extra + "\n" : ""}group::r-x\nother::---`, stderr: "", code: 0 };
+    }
+
+    case "lsblk":
+      return {
+        stdout: "NAME   FSTYPE LABEL UUID                                 MOUNTPOINT\nsda\n├─sda1 vfat   EFI   ABCD-1234                            /boot/efi\n└─sda2 ext4   ROOT  1111-2222-3333-4444                  /\nsdb\n└─sdb1 ext4   DATA  9f8e7d6c-5b4a-3210-fedc-ba9876543210 " + (state.mounts.find(m => m.dev === "/dev/sdb1")?.point || "(unmounted)") + "\nnvme0n1 xfs   AI_MODELS NVME-9988-7766                   /mnt/nvme_models",
+        stderr: "", code: 0
+      };
+
+    case "blkid":
+      return {
+        stdout: '/dev/sda1: LABEL="EFI" UUID="ABCD-1234" TYPE="vfat"\n/dev/sda2: LABEL="ROOT" UUID="1111-2222-3333-4444" TYPE="ext4"\n/dev/sdb1: LABEL="DATA" UUID="9f8e7d6c-5b4a-3210-fedc-ba9876543210" TYPE="ext4"\n/dev/nvme0n1: LABEL="AI_MODELS" UUID="NVME-9988-7766" TYPE="xfs"',
+        stderr: "", code: 0
+      };
+
+    case "df": {
+      if (args.includes("-i")) {
+        const pct = state.inodesFull ? "100%" : "4%";
+        return {
+          stdout: `Filesystem      Inodes   IUsed   IFree IUse% Mounted on\n/dev/sda2      1966080 ${state.inodesFull ? "1966080       0" : "  78412 1887668"}  ${pct} /`,
+          stderr: "", code: 0
+        };
+      }
+      const extraMounts = state.mounts
+        .filter(m => !["/", "/boot/efi", "/mnt/nvme_models"].includes(m.point))
+        .map(m => `${m.dev.padEnd(14)} ${m.fstype.padEnd(6)} ${m.fstype === "tmpfs" ? "32G   0G   32G   0%" : "100G  1G   99G   1%"} ${m.point}`)
+        .join("\n");
+      return {
+        stdout: `Filesystem     Type   Size  Used Avail Use% Mounted on\n/dev/sda2      ext4    30G   12G   18G  40% /\n/dev/nvme0n1   xfs    1.8T  420G  1.4T  23% /mnt/nvme_models\n/dev/mapper/vg_data-lv_apps ext4 ${state.lvm.lvSize}G 18G ${state.lvm.lvSize - 18}G ${Math.round(1800/state.lvm.lvSize)}% /opt/apps` + (extraMounts ? "\n" + extraMounts : ""),
+        stderr: "", code: 0
+      };
+    }
+
+    case "mount": {
+      if (args[0] === "-a") {
+        const fstab = state.fs["/etc/fstab"]?.content || "";
+        if (fstab.includes("9f8e7d6c-5b4a-3210-fedc-ba9876543210") && fstab.includes("/mnt/storage")) {
+          if (!state.mounts.some(m => m.point === "/mnt/storage")) {
+            state.mounts.push({ dev: "/dev/sdb1", point: "/mnt/storage", fstype: "ext4", uuid: "9f8e7d6c-5b4a-3210-fedc-ba9876543210" });
+          }
+          return { stdout: "mount: /mnt/storage mounted cleanly from /etc/fstab UUID.", stderr: "", code: 0 };
+        }
+        return { stdout: "", stderr: "mount: /mnt/storage: can't find valid UUID in /etc/fstab.", code: 1 };
+      }
+      if (args.includes("tmpfs")) {
+        const target = resolvePath(args[args.length - 1]);
+        state.mounts.push({ dev: "tmpfs", point: target, fstype: "tmpfs", uuid: "ramdisk" });
+        return { stdout: `Mounted 32G tmpfs RAM disk at ${target}`, stderr: "", code: 0 };
+      }
+      if (args.includes("--bind") && args.length >= 3) {
+        return { stdout: `Bound ${args[1]} -> ${args[2]}`, stderr: "", code: 0 };
+      }
+      if (args.length >= 2) {
+        state.mounts.push({ dev: args[0], point: resolvePath(args[1]), fstype: "ext4", uuid: "rescue-uuid" });
+        return { stdout: `Mounted ${args[0]} on ${resolvePath(args[1])}`, stderr: "", code: 0 };
+      }
+      return { stdout: state.mounts.map(m => `${m.dev} on ${m.point} type ${m.fstype}`).join("\n"), stderr: "", code: 0 };
+    }
+
+    case "lvs":
+      return { stdout: `  LV      VG      Attr       LSize\n  ${state.lvm.lv} ${state.lvm.vg} -wi-ao---- ${state.lvm.lvSize}.00g`, stderr: "", code: 0 };
+
+    case "vgs":
+      return { stdout: `  VG      #PV #LV #SN Attr   VSize  VFree\n  ${state.lvm.vg}   1   1   0 wz--n- 60.00g ${state.lvm.vgFree}.00g`, stderr: "", code: 0 };
+
+    case "lvextend": {
+      if (args.includes("-r") && args.some(a => a.includes("+10G"))) {
+        state.lvm.lvSize += 10;
+        state.lvm.vgFree -= 10;
+        return {
+          stdout: `  Size of logical volume vg_data/lv_apps changed from 20.00 GiB to ${state.lvm.lvSize}.00 GiB.\n  Logical volume vg_data/lv_apps successfully resized.\n  resize2fs 1.47.1: Filesystem on /dev/mapper/vg_data-lv_apps is now ${state.lvm.lvSize}G.`,
+          stderr: "", code: 0
+        };
+      }
+      return { stdout: "", stderr: "Usage: lvextend -r -L +10G /dev/vg_data/lv_apps", code: 1 };
+    }
+
+    case "fio":
+      return {
+        stdout: "seqread: (g=0): rw=read, bs=(R) 1024KiB-1024KiB\n  READ: bw=13.8GiB/s (14.8GB/s), 13.8GiB/s-13.8GiB/s, io=1024MiB (1074MB), run=74msec",
+        stderr: "", code: 0
+      };
+
+    case "systemctl": {
+      const sub = args[0];
+      if (sub === "daemon-reload") return { stdout: "systemd manager configuration reloaded.", stderr: "", code: 0 };
+      if (sub === "--failed") {
+        const failed = Object.entries(state.services).filter(([, v]) => !v.active).map(([k]) => `● ${k}.service loaded failed failed`);
+        return { stdout: failed.length ? failed.join("\n") : "0 loaded units listed.", stderr: "", code: 0 };
+      }
+      if (sub === "show") {
+        return { stdout: "MemoryMax=51539607552\nProtectSystem=strict\nNoNewPrivileges=yes", stderr: "", code: 0 };
+      }
+      const rawUnit = args[args.length - 1] || "";
+      const unit = rawUnit.replace(".service", "");
+      const svc = state.services[unit];
+      if (!svc) return { stdout: "", stderr: `Unit ${rawUnit} could not be found.`, code: 4 };
+
+      if (sub === "status") {
+        return {
+          stdout: `● ${unit}.service - ${svc.desc}\n     Loaded: loaded (/etc/systemd/system/${unit}.service; ${svc.enabled ? "enabled" : "disabled"})\n     Active: ${svc.active ? "active (running)" : "failed (Result: exit-code)"}`,
+          stderr: "", code: svc.active ? 0 : 3
+        };
+      }
+      if (sub === "start" || sub === "restart" || sub === "reload") {
+        if (unit === "nginx") {
+          if ((state.fs["/etc/nginx/nginx.conf"]?.content || "").includes("listen_port")) {
+            return { stdout: "", stderr: "Job for nginx.service failed because the control process exited with error code. See 'journalctl -xeu nginx.service'.", code: 1 };
+          }
+          if (state.processes.some(p => p.port === 80)) {
+            return { stdout: "", stderr: "Job for nginx.service failed: bind() to 0.0.0.0:80 failed (98: Address already in use).", code: 1 };
+          }
+        }
+        if (unit === "ollama") {
+          const content = state.fs["/etc/systemd/system/ollama.service"]?.content || "";
+          state.ollamaHost = content.includes("0.0.0.0") ? "0.0.0.0" : "127.0.0.1";
+        }
+        svc.active = true;
+        return { stdout: `${unit}.service is now active (running).`, stderr: "", code: 0 };
+      }
+      if (sub === "enable") {
+        svc.enabled = true;
+        if (args.includes("--now")) {
+          return executeSingleCommand(`systemctl start ${unit}`, stdin);
+        }
+        return { stdout: `Created symlink /etc/systemd/system/multi-user.target.wants/${unit}.service.`, stderr: "", code: 0 };
+      }
+      return { stdout: "", stderr: `Unknown systemctl operation '${sub}'`, code: 1 };
+    }
+
+    case "journalctl":
+      if (args.join(" ").includes("nginx")) {
+        return {
+          stdout: "Dec 05 22:14:02 ai-gpu-node01 systemd[1]: Starting High-Performance HTTP & Reverse Proxy...\nDec 05 22:14:02 ai-gpu-node01 nginx[5891]: nginx: [emerg] unknown directive \"listen_port\" in /etc/nginx/nginx.conf:4\nDec 05 22:14:02 ai-gpu-node01 systemd[1]: nginx.service: Control process exited, code=exited, status=1/FAILURE",
+          stderr: "", code: 0
+        };
+      }
+      return { stdout: "Dec 05 22:00:01 ai-gpu-node01 systemd[1]: Reached target multi-user.target.", stderr: "", code: 0 };
+
+    case "free":
+      return {
+        stdout: "               total        used        free      shared  buff/cache   available\nMem:           251Gi        38Gi       182Gi       1.2Gi        31Gi       210Gi\nSwap:          4.0Gi          0B       4.0Gi",
+        stderr: "", code: 0
+      };
+
+    case "lsof": {
+      const portArg = args.find(a => a.startsWith(":"));
+      if (portArg) {
+        const port = parseInt(portArg.slice(1), 10);
+        const proc = state.processes.find(p => p.port === port);
+        if (!proc) return { stdout: "", stderr: "", code: 1 };
+        return { stdout: `COMMAND    PID   USER   FD   TYPE DEVICE SIZE/OFF NODE NAME\n${proc.cmd.split(" ")[0].slice(0,10).padEnd(10)} ${proc.pid} ${proc.user.padEnd(6)} 3u  IPv4  41902      0t0  TCP *:${port} (LISTEN)`, stderr: "", code: 0 };
+      }
+      return { stdout: "COMMAND  PID USER   FD   TYPE DEVICE\nsystemd    1 root  cwd    DIR    8,2", stderr: "", code: 0 };
+    }
+
+    case "kill": {
+      const pid = parseInt(args[args.length - 1], 10);
+      const idx = state.processes.findIndex(p => p.pid === pid);
+      if (idx === -1) return { stdout: "", stderr: `bash: kill: (${pid}) - No such process`, code: 1 };
+      state.processes.splice(idx, 1);
+      if (state.gpu.zombiePid === pid) state.gpu.zombiePid = null;
+      return { stdout: `Sent signal to PID ${pid}; process terminated and VRAM/sockets released.`, stderr: "", code: 0 };
+    }
+
+    case "strace": {
+      const outIdx = args.indexOf("-o");
+      const outPath = outIdx !== -1 ? resolvePath(args[outIdx + 1]) : null;
+      const traceText = "execve(\"/opt/app/worker-daemon\", ...) = 0\nopenat(AT_FDCWD, \"/etc/app/worker.cfg\", O_RDONLY) = -1 ENOENT (No such file or directory)\nwrite(2, \"Fatal: missing /etc/app/worker.cfg\\n\", 35) = 35";
+      if (outPath) {
+        state.fs[outPath] = { type: "file", mode: "644", owner: "root:root", content: traceText };
+        return { stdout: `strace: Process attached; syscall trace written to ${outPath}`, stderr: "", code: 0 };
+      }
+      return { stdout: traceText, stderr: "", code: 0 };
+    }
+
+    case "dmesg":
+      return {
+        stdout: "[Sat Dec 5 21:40:12 2026] EXT4-fs (sdb1): mounted filesystem with ordered data mode.\n[Sat Dec 5 21:55:04 2026] nvidia-nvlink: Nvlink Core is being initialized, major device number 236",
+        stderr: "", code: 0
+      };
+
+    case "ip":
+      return {
+        stdout: "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 state UNKNOWN\n    inet 127.0.0.1/8 scope host lo\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9000 state UP\n    inet 10.0.0.15/24 brd 10.0.0.255 scope global eth0",
+        stderr: "", code: 0
+      };
+
+    case "ss": {
+      const lines = ["Netid State  Recv-Q Send-Q Local Address:Port   Peer Address:Port Process"];
+      state.processes.filter(p => p.port).forEach(p => {
+        lines.push(`tcp   LISTEN 0      128    0.0.0.0:${String(p.port).padEnd(11)} 0.0.0.0:*         users:(("${p.cmd.split(" ")[0]}",pid=${p.pid}))`);
+      });
+      if (state.services.nginx.active) {
+        lines.push(`tcp   LISTEN 0      511    0.0.0.0:80          0.0.0.0:*         users:(("nginx",pid=6201))`);
+      }
+      if (state.services.ollama.active) {
+        lines.push(`tcp   LISTEN 0      511    ${state.ollamaHost}:11434    0.0.0.0:*         users:(("ollama",pid=7104))`);
+      }
+      return { stdout: lines.join("\n"), stderr: "", code: 0 };
+    }
+
+    case "ufw": {
+      if (args[0] === "allow") {
+        state.firewall.rules.push(args[1]);
+        return { stdout: `Rule added: ALLOW IN ${args[1]}`, stderr: "", code: 0 };
+      }
+      if (args[0] === "enable") {
+        if (!state.firewall.rules.includes("22/tcp") && !state.firewall.rules.includes("22")) {
+          return { stdout: "", stderr: "SAFETY GUARDRAIL BLOCKED: You tried to enable UFW before allowing 22/tcp (SSH)! Run 'ufw allow 22/tcp' first to prevent remote lockout.", code: 1 };
+        }
+        state.firewall.enabled = true;
+        return { stdout: "Firewall is active and enabled on system startup", stderr: "", code: 0 };
+      }
+      if (args[0] === "status") {
+        return { stdout: `Status: ${state.firewall.enabled ? "active" : "inactive"}\nRules: ${state.firewall.rules.join(", ") || "none"}`, stderr: "", code: 0 };
+      }
+      return { stdout: "", stderr: "Usage: ufw allow <port>/tcp | enable | status", code: 1 };
+    }
+
+    case "sshd":
+      if (args[0] === "-t") return { stdout: "sshd: /etc/ssh/sshd_config syntax OK", stderr: "", code: 0 };
+      return { stdout: "", stderr: "Usage: sshd -t", code: 1 };
+
+    case "chroot":
+      return { stdout: `Changed root directory to ${args[0] || "/mnt"} (Rescued OS shell active)`, stderr: "", code: 0 };
+
+    case "grub-install":
+      return { stdout: `Installing for x86_64-efi platform.\nInstallation finished. No error reported.`, stderr: "", code: 0 };
+
+    case "find": {
+      if (args.includes("-4000") || args.includes("4000")) {
+        const suids = ["/usr/bin/sudo", "/usr/bin/passwd"];
+        if (state.fs["/usr/local/bin/backup-helper"]?.suid) suids.push("/usr/local/bin/backup-helper");
+        return { stdout: suids.join("\n"), stderr: "", code: 0 };
+      }
+      return { stdout: Object.keys(state.fs).join("\n"), stderr: "", code: 0 };
+    }
+
+    case "aa-status":
+      return { stdout: "apparmor module is loaded.\n34 profiles are loaded.\n34 profiles are in enforce mode.", stderr: "", code: 0 };
+
+    case "getenforce":
+      return { stdout: "Enforcing", stderr: "", code: 0 };
+
+    case "podman":
+      return {
+        stdout: "CONTAINER ID  IMAGE                                COMMAND       CREATED      STATUS      PORTS                     NAMES\n9c4e1a2b8f10  docker.io/library/redis:7.4-alpine   redis-server  2 hours ago  Up 2 hours  127.0.0.1:6379->6379/tcp  cache-prod",
+        stderr: "", code: 0
+      };
+
+    case "nvidia-smi": {
+      if (args[0] === "-pm" && args[1] === "1") {
+        state.gpu.persistenceMode = true;
+        return { stdout: "Enabled persistence mode for GPU 00000000:01:00.0.\nEnabled persistence mode for GPU 00000000:02:00.0.\nAll done.", stderr: "", code: 0 };
+      }
+      if (args[0] === "topo") {
+        return {
+          stdout: "        GPU0    GPU1    CPU Affinity    NUMA Affinity\nGPU0     X      NV18    0-63            0\nGPU1    NV18     X      0-63            0\n\nLegend: NV18 = Connection traversing 18 NVLink 4.0 bonds (900 GB/s bidirectional)",
+          stderr: "", code: 0
+        };
+      }
+      const vramUsed = state.gpu.zombiePid ? "78410MiB" : "12480MiB";
+      const procLine = state.gpu.zombiePid
+        ? `|    0   N/A  N/A      8840      C   python3 train_lora_orphan.py            78100MiB |`
+        : `|    0   N/A  N/A      7104      C   /usr/local/bin/ollama serve             12150MiB |`;
+      return {
+        stdout: `+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 570.124.06             Driver Version: 570.124.06     CUDA Version: 12.8     |\n|-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|=========================================+========================+======================|\n|   0  NVIDIA H100 80GB HBM3          ${state.gpu.persistenceMode ? "On " : "Off"} |   00000000:01:00.0 Off |                    0 |\n| N/A   42C    P0            115W / 700W |   ${vramUsed} / 81559MiB |     ${state.gpu.zombiePid ? "99%" : "18%"}      Default |\n+-----------------------------------------+------------------------+----------------------+\n| Processes:                                                                              |\n${procLine}\n+-----------------------------------------------------------------------------------------+`,
+        stderr: "", code: 0
+      };
+    }
+
+    case "nvidia-ctk":
+      return { stdout: "NVIDIA Container Toolkit CLI version 1.17.4", stderr: "", code: 0 };
+
+    case "docker": {
+      if (args[0] === "ps") {
+        const lines = ["CONTAINER ID   IMAGE                  SHM      GPUS   STATUS        NAMES"];
+        state.containers.forEach(c => {
+          lines.push(`${c.id}   ${c.image.padEnd(22)} ${c.shm.padEnd(8)} ${c.gpus.padEnd(6)} ${c.status.padEnd(13)} ${c.name}`);
+        });
+        return { stdout: lines.join("\n"), stderr: "", code: 0 };
+      }
+      if (args[0] === "run") {
+        const shmArg = args.find(a => a.startsWith("--shm-size="));
+        const shmVal = shmArg ? shmArg.split("=")[1] : "64m";
+        const nameIdx = args.indexOf("--name");
+        const nameVal = nameIdx !== -1 ? args[nameIdx + 1] : "ai-worker";
+        const gpus = args.includes("--gpus") ? "all" : "none";
+        state.containers.push({ id: "f4a92c110d8e", name: nameVal, image: "vllm/vllm-openai", shm: shmVal, gpus, status: "Up 2 seconds" });
+        return { stdout: `f4a92c110d8e9910aabbccddeeff00112233445566778899\nStarted container '${nameVal}' (GPUs=${gpus}, /dev/shm=${shmVal})`, stderr: "", code: 0 };
+      }
+      return { stdout: "", stderr: "Usage: docker ps | docker run --gpus all --shm-size=16g ...", code: 1 };
+    }
+
+    case "sysctl": {
+      if (args[0] === "-w") {
+        const [k, v] = (args[1] || "").split("=");
+        if (k === "vm.swappiness") state.kernel.swappiness = parseInt(v, 10);
+        return { stdout: `${k} = ${v}`, stderr: "", code: 0 };
+      }
+      if (args[0] === "vm.swappiness") {
+        return { stdout: `vm.swappiness = ${state.kernel.swappiness}`, stderr: "", code: 0 };
+      }
+      return { stdout: `vm.swappiness = ${state.kernel.swappiness}\nnet.core.somaxconn = 65535`, stderr: "", code: 0 };
+    }
+
+    case "ulimit": {
+      if (args[0] === "-n" && args[1]) {
+        state.kernel.ulimit = parseInt(args[1], 10);
+        return { stdout: "", stderr: "", code: 0 };
+      }
+      return { stdout: String(state.kernel.ulimit), stderr: "", code: 0 };
+    }
+
+    case "numactl":
+      return {
+        stdout: "available: 2 nodes (0-1)\nnode 0 cpus: 0 1 2 3 4 5 6 7\nnode 0 size: 128940 MB\nnode 1 cpus: 8 9 10 11 12 13 14 15\nnode 1 size: 129024 MB",
+        stderr: "", code: 0
+      };
+
+    case "sha256sum":
+      return {
+        stdout: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  " + (args[0] || "/mnt/nvme_models/model.safetensors"),
+        stderr: "", code: 0
+      };
+
+    case "bpftrace":
+      return {
+        stdout: "Attaching 1 probe...\n@[ollama]: 142\n@[sshd]: 18\n@[systemd]: 9",
+        stderr: "", code: 0
+      };
+
+    case "build-capstone": {
+      const script = generateCapstoneScript();
+      state.fs["/opt/sysmaster/bin/sysmaster-audit"] = { type: "file", mode: "750", owner: "root:sysadmin", content: script };
+      return { stdout: "Compiled /opt/sysmaster/bin/sysmaster-audit (mode 0750) across Beginner, SysAdmin, SRE & AI Infra modules.", stderr: "", code: 0 };
+    }
+
+    case "sysmaster-audit": {
+      if (!state.env.PATH.includes("/opt/sysmaster/bin") && !stage.startsWith("/opt/sysmaster/bin/")) {
+        return { stdout: "", stderr: "sysmaster-audit: command not found (Hint: export PATH=$PATH:/opt/sysmaster/bin)", code: 127 };
+      }
+      return {
+        stdout: "====================================================================\n  SYSMASTER ENTERPRISE & AI INFRASTRUCTURE HEALTH REPORT (v4.0)\n====================================================================\n[OK] Disk & Inodes:    Root 40% | NVMe Models 23% | Inodes " + (state.inodesFull ? "CRITICAL 100%" : "4% healthy") + "\n[OK] LVM Capacity:     vg_data/lv_apps = " + state.lvm.lvSize + "G\n[OK] Web & LLM Units:  nginx=" + (state.services.nginx.active ? "ACTIVE" : "FAILED") + " | ollama=" + (state.services.ollama.active ? "ACTIVE (" + state.ollamaHost + ")" : "STOPPED") + "\n[OK] Firewall (UFW):   " + (state.firewall.enabled ? "ACTIVE (" + state.firewall.rules.join(",") + ")" : "INACTIVE") + "\n[OK] SSH Hardening:    " + ((state.fs["/etc/ssh/sshd_config"]?.content || "").includes("PermitRootLogin no") ? "PermitRootLogin=no" : "WARN: Root login allowed") + "\n[OK] SUID Baseline:    " + (state.fs["/usr/local/bin/backup-helper"]?.suid ? "ALERT: Rogue SUID found!" : "Clean baseline") + "\n[OK] AI GPU & Kernel:  H100 Persistence=" + (state.gpu.persistenceMode ? "ON" : "OFF") + " | swappiness=" + state.kernel.swappiness + " | ulimit=" + state.kernel.ulimit + "\n====================================================================",
+        stderr: "", code: 0
+      };
+    }
+
+    default:
+      return { stdout: "", stderr: `${cmd}: command not found (type 'help' for supported lab commands)`, code: 127 };
+  }
+}
+
+// ============================================================================
+// 6. UI RENDERING, TIER FILTERING, AI MENTOR & PORTFOLIO GENERATORS
+// ============================================================================
+function setTierFilter(tier, btn) {
+  currentTierFilter = tier;
+  document.querySelectorAll(".tier-chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  renderSidebar();
+}
+
+function renderSidebar() {
+  const aside = document.getElementById("sidebar-nav");
+  aside.innerHTML = `<div class="nav-section-header">
+    <span class="nav-section-title">Zero-to-AI-Engineer Path</span>
+    <button class="copy-mini drawer-toggle" style="min-height:30px;padding:2px 8px;" onclick="closeDrawer()">Close</button>
+  </div>`;
+  MODULES.filter(m => currentTierFilter === "all" || m.tier === currentTierFilter).forEach(mod => {
+    const card = document.createElement("div");
+    card.className = "module-card";
+    const listHtml = mod.lessons.map(les => {
+      const done = les.objectives.every(o => state.completedObjectives[o.id]);
+      return `<div class="lesson-item ${les.id === currentLessonId ? "active" : ""}" onclick="selectLesson('${les.id}')">
+        <span>${les.title}</span>
+        <span class="status-dot ${done ? "done" : ""}"></span>
+      </div>`;
+    }).join("");
+    card.innerHTML = `<div class="module-header"><span>${mod.title}</span><span class="tier-pill tier-${mod.tier}">${mod.tierLabel}</span></div><div class="lesson-list">${listHtml}</div>`;
+    aside.appendChild(card);
+  });
+}
+
+function selectLesson(id) {
+  currentLessonId = id;
+  saveProgressToStorage();
+  closeDrawer();
+  renderSidebar();
+  renderLesson();
+  const reader = document.getElementById("lesson-content");
+  if (reader) reader.scrollTop = 0;
+}
+
+function getAllLessonsFlat() {
+  const list = [];
+  MODULES.forEach(m => m.lessons.forEach(l => list.push(l)));
+  return list;
+}
+
+function stepLesson(delta) {
+  const flat = getAllLessonsFlat();
+  const idx = flat.findIndex(l => l.id === currentLessonId);
+  const next = flat[idx + delta];
+  if (next) selectLesson(next.id);
+}
+
+function getCurrentLesson() {
+  for (const m of MODULES) {
+    const found = m.lessons.find(l => l.id === currentLessonId);
+    if (found) return found;
+  }
+  return MODULES[0].lessons[0];
+}
+
+function checkQuiz(btn, chosenIdx, correctIdx) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll(".quiz-opt").forEach(b => {
+    b.classList.remove("correct", "wrong");
+  });
+  if (chosenIdx === correctIdx) {
+    btn.classList.add("correct");
+  } else {
+    btn.classList.add("wrong");
+  }
+}
+
+function copyCommandText(btn, cmd) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cmd).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = orig; }, 1200);
+    }).catch(() => injectCommand(cmd));
+  } else {
+    injectCommand(cmd);
+  }
+}
+
+function renderLesson() {
+  const les = getCurrentLesson();
+  const flat = getAllLessonsFlat();
+  const idx = flat.findIndex(l => l.id === les.id);
+  const prevLes = idx > 0 ? flat[idx - 1] : null;
+  const nextLes = idx < flat.length - 1 ? flat[idx + 1] : null;
+
+  const pane = document.getElementById("lesson-content");
+
+  const pceHtml = les.pce ? `
+    <div class="pce-card">
+      <div class="pce-card-title">Scenario &rarr; Command &rarr; Expected Output</div>
+      <div class="pce-row"><span class="pce-label">Problem</span><span class="pce-val">${les.pce.problem}</span></div>
+      <div class="pce-row"><span class="pce-label">Command</span><span class="pce-val"><code class="pce-code">${escapeHtml(les.pce.command)}</code></span></div>
+      <div class="pce-row"><span class="pce-label">Expected</span><span class="pce-val" style="color:#a7f3d0;font-family:var(--font-mono);font-size:12px;">${escapeHtml(les.pce.expected)}</span></div>
+    </div>
+  ` : "";
+
+  const anatomyHtml = les.anatomy.map(item => `
+    <div class="cmd-anatomy-item">
+      <div class="cmd-code-line">
+        <span class="cmd-code-scroll">${escapeHtml(item.cmd)}</span>
+        <div class="cmd-actions-inline">
+          <button class="copy-mini" onclick='copyCommandText(this, ${JSON.stringify(item.cmd)})'>Copy</button>
+          <button class="copy-mini" style="border-color:var(--accent);color:var(--accent);" onclick='injectCommand(${JSON.stringify(item.cmd)}, true)'>Load</button>
+        </div>
+      </div>
+      <div class="flag-grid">
+        ${item.flags.map(([f, d]) => `<span class="flag-token">${escapeHtml(f)}</span><span>${d}</span>`).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  const quizHtml = les.quiz ? `
+    <div class="quiz-box">
+      <h4>Active Recall Self-Check</h4>
+      <p style="font-size:13.5px;margin-bottom:6px;">${les.quiz.q}</p>
+      ${les.quiz.options.map((opt, idx) => `<button class="quiz-opt" onclick="checkQuiz(this, ${idx}, ${les.quiz.answer})">${escapeHtml(opt)}</button>`).join("")}
+    </div>
+  ` : "";
+
+  pane.innerHTML = `
+    <div class="lesson-meta">
+      <span class="tag">PLAIN-ENGLISH + PRODUCTION LAB</span>
+      <span class="tag cert">${les.cert}</span>
+    </div>
+    <h1 class="lesson-title">${les.title}</h1>
+    ${pceHtml}
+    <div class="dummies-box">
+      <h3>First-Principles Analogy ("Think of it like...")</h3>
+      <p>${les.analogy}</p>
+    </div>
+    <div class="anatomy-card">
+      <h3>Command &amp; Flag Anatomy</h3>
+      ${anatomyHtml}
+    </div>
+    <div class="rookie-trap">
+      <strong>Production Failure Mode / Rookie Trap</strong>
+      ${les.trap}
+    </div>
+    <div class="walkthrough-steps">
+      <h3>Guided Hands-On Walkthrough</h3>
+      <ol>${les.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+    </div>
+    ${quizHtml}
+    <div class="capstone-box">
+      <h4>Capstone Build Contribution</h4>
+      <p>${les.capstoneNote}</p>
+    </div>
+    <div class="lesson-footer-nav">
+      ${prevLes ? `<button class="btn" onclick="stepLesson(-1)">&larr; Prev Lesson</button>` : `<span></span>`}
+      <button class="btn btn-primary" onclick="setMobileView('lab')">Open Terminal Lab &rarr;</button>
+      ${nextLes ? `<button class="btn" onclick="stepLesson(1)">Next Lesson &rarr;</button>` : `<span></span>`}
+    </div>
+  `;
+  renderObjectives();
+}
+
+function renderObjectives() {
+  const les = getCurrentLesson();
+  const list = document.getElementById("objectives-list");
+  if (activeIncident) {
+    document.getElementById("lab-title").textContent = activeIncident.title;
+    const solved = activeIncident.isSolved(state);
+    list.innerHTML = `
+      <li class="obj-item ${solved ? "completed" : ""}">
+        <span class="obj-check">${solved ? "[FIXED]" : "[ACTIVE]"}</span>
+        <span>${activeIncident.goal}</span>
+      </li>
+    `;
+    return;
+  }
+  document.getElementById("lab-title").textContent = `Lab Objectives: ${les.title}`;
+  list.innerHTML = les.objectives.map(o => {
+    const done = !!state.completedObjectives[o.id];
+    return `<li class="obj-item ${done ? "completed" : ""}">
+      <span class="obj-check">${done ? "[PASS]" : "[TODO]"}</span>
+      <span>${o.text}</span>
+    </li>`;
+  }).join("");
+}
+
+function evaluateProgress() {
+  let total = 0;
+  let passed = 0;
+  MODULES.forEach(m => m.lessons.forEach(l => l.objectives.forEach(o => {
+    total++;
+    if (o.check(state)) state.completedObjectives[o.id] = true;
+    if (state.completedObjectives[o.id]) passed++;
+  })));
+  const pct = Math.round((passed / total) * 100);
+  document.getElementById("progress-text").textContent = `${passed} / ${total} (${pct}%)`;
+  document.getElementById("progress-fill").style.width = `${pct}%`;
+
+  const les = getCurrentLesson();
+  const lesDone = les.objectives.filter(o => state.completedObjectives[o.id]).length;
+  const mobileBadge = document.getElementById("mobile-obj-badge");
+  if (mobileBadge) mobileBadge.textContent = `(${lesDone}/${les.objectives.length})`;
+
+  if (activeIncident && activeIncident.isSolved(state)) {
+    printLine(`<span class="t-ok">>>>> INCIDENT RESOLVED! ${activeIncident.title} has been restored to healthy production state.</span>`);
+  }
+  saveProgressToStorage();
+  renderSidebar();
+  renderObjectives();
+}
+
+function injectCommand(cmd, switchTabOnMobile = false) {
+  if (switchTabOnMobile && window.innerWidth <= 960) {
+    setMobileView("lab");
+  }
+  const input = document.getElementById("cmd-input");
+  input.value = cmd;
+  input.focus();
+}
+
+function showHint() {
+  if (activeIncident) {
+    printLine(`<span class="t-info">[INCIDENT HINT] ${activeIncident.goal}</span>`);
+    return;
+  }
+  const les = getCurrentLesson();
+  printLine(`<span class="t-info">[LAB HINT] ${les.hint}</span>`);
+}
+
+function openVim(path) {
+  vimTargetPath = path;
+  document.getElementById("vim-filename").textContent = `VIM - ${path}`;
+  document.getElementById("vim-textarea").value = state.fs[path]?.content || "";
+  document.getElementById("vim-modal").classList.add("open");
+}
+
+function closeVim(save) {
+  if (save && vimTargetPath) {
+    state.fs[vimTargetPath] = {
+      type: "file",
+      mode: state.fs[vimTargetPath]?.mode || "644",
+      owner: state.fs[vimTargetPath]?.owner || "root:root",
+      content: document.getElementById("vim-textarea").value
+    };
+    printLine(`<span class="t-ok">"${vimTargetPath}" written to virtual disk.</span>`);
+    evaluateProgress();
+  }
+  document.getElementById("vim-modal").classList.remove("open");
+  document.getElementById("cmd-input").focus();
+}
+
+function openIncidentsModal() {
+  const container = document.getElementById("incidents-list");
+  container.innerHTML = INCIDENTS.map(inc => `
+    <div class="incident-card">
+      <div>
+        <h4>${inc.title}</h4>
+        <p>${inc.desc}</p>
+      </div>
+      <button class="btn btn-danger" onclick="launchIncident('${inc.id}')">Launch Fault</button>
+    </div>
+  `).join("");
+  document.getElementById("incidents-modal").classList.add("open");
+}
+
+function launchIncident(id) {
+  const savedProgress = { ...state.completedObjectives };
+  state = createInitialState();
+  state.completedObjectives = savedProgress;
+  activeIncident = INCIDENTS.find(i => i.id === id);
+  activeIncident.setup(state);
+  closeModal("incidents-modal");
+  if (window.innerWidth <= 960) setMobileView("lab");
+  document.getElementById("active-incident-banner").innerHTML = `Mode: <strong style="color:var(--amber);">${activeIncident.title}</strong>`;
+  clearTerminal();
+  printLine(`<span class="t-warn">=== PRODUCTION ALERT: ${activeIncident.title} ===\n${activeIncident.desc}\nOBJECTIVE: ${activeIncident.goal}</span>`);
+  renderObjectives();
+}
+
+function openAiMentorModal() {
+  document.getElementById("ai-mentor-modal").classList.add("open");
+}
+
+function setAiPrompt(q) {
+  document.getElementById("ai-question-input").value = q;
+  askAiMentor();
+}
+
+function askAiMentor() {
+  const q = (document.getElementById("ai-question-input").value || "").toLowerCase();
+  const box = document.getElementById("ai-mentor-response");
+  if (q.includes("cuda") || q.includes("oom") || q.includes("vram") || q.includes("gpu")) {
+    box.textContent = "ROOT CAUSE (CUDA OOM / VRAM Exhaustion):\n1. An orphaned training/inference process is still holding HBM3 VRAM, or KV-cache max_model_len exceeds available GPU memory.\n2. Diagnostic: Run `nvidia-smi` to inspect exact per-PID VRAM usage.\n3. Remediation: Terminate zombie PIDs (`kill -15 <PID>`), enable driver persistence (`nvidia-smi -pm 1`), and verify `--shm-size=16g` for multi-GPU tensor parallelism.";
+  } else if (q.includes("fstab") || q.includes("nofail")) {
+    box.textContent = "ROOT CAUSE (/etc/fstab Boot Failure):\nWithout `nofail`, systemd treats every entry in /etc/fstab as mandatory for boot. If an external USB or secondary block device is detached, systemd drops into Emergency Mode.\nAlways test changes with `mount -a` before rebooting.";
+  } else if (q.includes("750") || q.includes("777") || q.includes("chmod")) {
+    box.textContent = "SECURITY AUDIT (0750 vs 0777):\n- 0750: Owner (7 = rwx), Group (5 = r-x), Others (0 = ---). Standard least-privilege baseline for admin scripts and model directories.\n- 0777: World-writable! Any compromised web process or unprivileged user can inject malicious code into your executable.";
+  } else if (q.includes("cgroup") || q.includes("container")) {
+    box.textContent = "KERNEL ISOLATION (cgroups v2 + Namespaces):\nContainers are regular Linux processes isolated via PID/Mount/Net namespaces and constrained via cgroups v2 (`MemoryMax=`, `CPUQuota=`). For AI workloads, NVIDIA Container Toolkit maps `/dev/nvidia*` devices into the container's device cgroup.";
+  } else {
+    const les = getCurrentLesson();
+    box.textContent = `CURRENT LAB CONTEXT (${les.title}):\n• Objective Hint: ${les.hint}\n• Safety Rule: ${les.trap.replace(/<[^>]+>/g, "")}\n• Tip: Use 'help' in the terminal to view all supported Linux & AI Infrastructure commands.`;
+  }
+}
+
+function resetSandbox() {
+  const savedProgress = { ...state.completedObjectives };
+  state = createInitialState();
+  state.completedObjectives = savedProgress;
+  activeIncident = null;
+  document.getElementById("active-incident-banner").innerHTML = `Mode: <strong>Guided</strong>`;
+  updatePrompt();
+  clearTerminal();
+  printLine(`<span class="t-info">Sandbox VM reset to clean baseline. Verified lab progress preserved.</span>`);
+  evaluateProgress();
+}
+
+function resetAllProgress() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+  state = createInitialState();
+  currentLessonId = "l0_1";
+  activeIncident = null;
+  historyCursor = 0;
+  closeModal("portfolio-modal");
+  document.getElementById("active-incident-banner").innerHTML = `Mode: <strong>Guided</strong>`;
+  updatePrompt();
+  clearTerminal();
+  printLine(`<span class="t-warn">All saved browser progress cleared and VM restored to factory baseline.</span>`);
+  evaluateProgress();
+  renderLesson();
+}
+
+function generateCapstoneScript() {
+  return `#!/usr/bin/env bash
+# ==============================================================================
+# sysmaster-audit v4.0 - Enterprise Linux, SRE & AI GPU Cluster Health Toolkit
+# Built in the Linux Systems Mastery & AI Infrastructure Suite
+# ==============================================================================
+set -euo pipefail
+
+echo "=== [1/6] STORAGE, MOUNT & INODE HEALTH ==="
+df -hT
+df -i | awk 'NR==1 || $5+0 > 80 {print}'
+mount -a --fake 2>&1 || echo "[WARN] Check /etc/fstab syntax"
+
+echo -e "\\n=== [2/6] FAILED SYSTEMD UNITS ==="
+systemctl --failed --no-pager
+
+echo -e "\\n=== [3/6] LISTENING SOCKETS & FIREWALL POSTURE ==="
+ss -tulpn
+command -v ufw >/dev/null && ufw status verbose || true
+
+echo -e "\\n=== [4/6] SSH HARDENING & AUTH BRUTE-FORCE AUDIT ==="
+grep -E "^PermitRootLogin|^PasswordAuthentication" /etc/ssh/sshd_config || true
+grep "Failed password" /var/log/auth.log 2>/dev/null | awk '{print $11}' | sort | uniq -c | sort -nr | head -n 10
+
+echo -e "\\n=== [5/6] PRIVILEGE ESCALATION (SUID) & CRON AUDIT ==="
+find / -perm -4000 -type f 2>/dev/null
+ls -la /etc/cron* /var/spool/cron/crontabs/ 2>/dev/null || true
+
+echo -e "\\n=== [6/6] AI INFRASTRUCTURE: GPU VRAM, KERNEL & LLM EXPOSURE ==="
+command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,persistence_mode,memory.used,memory.total,ecc.errors.uncorrected.volatile.total --format=csv || echo "No NVIDIA GPU detected"
+sysctl vm.swappiness net.core.somaxconn 2>/dev/null || true
+ss -tulpn | grep -E "11434|8000" || true
+`;
+}
+
+function generatePortfolioMarkdown() {
+  const passedIds = Object.keys(state.completedObjectives);
+  return `# Linux Systems Mastery & AI Infrastructure Portfolio
+Generated: ${new Date().toISOString()}
+Verified Objectives: ${passedIds.length} / 27
+
+## Verified Competencies (Zero-to-Hero -> RHCSA/LFCS -> Principal AI Infrastructure)
+- **01. Beginner Foundations:** Filesystem navigation (\`pwd\`, \`cd\`, \`ls -la\`), file manipulation, \`grep\`, and backup hygiene.
+- **02. Stream Forensics & Links:** Symbolic/hard links (\`ln -s\`, \`readlink -f\`) and stream pipelines (\`sed\`, \`awk\`, \`cut\`).
+- **03. Identity & Least Privilege:** Octal modes (\`0750\`), \`chown\`, \`sudoers\` auditing, and POSIX ACLs (\`setfacl\`/\`getfacl\`).
+- **04. Storage & LVM Engineering:** UUID \`/etc/fstab\` persistence with \`nofail\` and live LVM resizing (\`lvextend -r\`).
+- **05. systemd & Process Forensics:** Unit lifecycle, \`journalctl -xeu\`, \`lsof -i\`, graceful \`SIGTERM\`, \`dmesg\`, and \`strace\`.
+- **06. Networking, Firewall & Disaster Recovery:** \`ss -tulpn\`, lockout-safe \`ufw\`, \`sshd_config\`, Live USB \`chroot\` + GRUB2 rescue, and SUID remediation.
+- **07. AI Infrastructure & GPU Operations:** \`nvidia-smi\` telemetry & Persistence Mode, NVLink topology, \`--shm-size=16g\` GPU containers, \`sysctl vm.swappiness=1\`, \`tmpfs\` model staging, cgroup-hardened local LLMs, and \`bpftrace\` eBPF observability.
+
+## Capstone Deliverable: \`/opt/sysmaster/bin/sysmaster-audit\`
+\`\`\`bash
+${generateCapstoneScript()}
+\`\`\`
+`;
+}
+
+function openPortfolioModal() {
+  document.getElementById("capstone-preview").textContent = generateCapstoneScript();
+  document.getElementById("portfolio-modal").classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function downloadFile(filename, content) {
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function printLine(html) {
+  const out = document.getElementById("terminal-output");
+  const div = document.createElement("div");
+  div.innerHTML = html;
+  out.appendChild(div);
+  out.scrollTop = out.scrollHeight;
+}
+
+function clearTerminal() {
+  document.getElementById("terminal-output").innerHTML = "";
+}
+
+function updatePrompt() {
+  document.getElementById("prompt-label").textContent = `sysadmin@ai-gpu-node01:${state.cwd === state.env.HOME ? "~" : state.cwd}$`;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+document.getElementById("cmd-input").addEventListener("keydown", (e) => {
+  const input = e.target;
+  if (e.key === "Enter") {
+    const val = input.value;
+    input.value = "";
+    runCommandLine(val);
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    historyStep(-1);
+  } else if (e.key === "ArrowDown") {
+    e.preventDefault();
+    historyStep(1);
+  } else if (e.key === "Tab") {
+    e.preventDefault();
+    const parts = input.value.split(/\s+/);
+    const last = parts[parts.length - 1];
+    if (last) {
+      const candidate = resolvePath(last);
+      const match = Object.keys(state.fs).find(k => k.startsWith(candidate));
+      if (match) {
+        parts[parts.length - 1] = match;
+        input.value = parts.join(" ");
+      }
+    }
+  }
+});
+
+// Boot suite
+updatePrompt();
+renderSidebar();
+renderLesson();
+evaluateProgress();
+printLine(`<span class="t-ok">Linux Systems Mastery & AI Infrastructure Suite v4.0 initialized.</span>`);
+if (restoredFromStorage) {
+  printLine(`<span class="t-info">Restored previous lab progress, virtual filesystem state, and command history from localStorage.</span>`);
+} else {
+  printLine(`<span class="t-info">12 Modules (Absolute Beginner -> AI Infrastructure Engineer) loaded. Type 'help' or start Module 00.</span>`);
+}
+</script>
+</body>
+</html>
